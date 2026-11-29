@@ -11,6 +11,7 @@ import {
   mysqlEnum,
   mysqlTable,
   smallint,
+  text,
   timestamp,
   tinyint,
   varchar,
@@ -67,7 +68,7 @@ export const chiiApp = mysqlTable('chii_apps', {
   id: mediumint('app_id').autoincrement().notNull(),
   type: tinyint('app_type').notNull(),
   creator: mediumint('app_creator').notNull(),
-  name: varchar('app_name', { length: 255 }).notNull(),
+  name: htmlEscapedString('varchar')('app_name', { length: 255 }).notNull(),
   description: mediumtext('app_desc').notNull(),
   url: varchar('app_url', { length: 2000 }).notNull(),
   collects: mediumint('app_collects').notNull(),
@@ -112,7 +113,7 @@ export const chiiCrtComments = mysqlTable('chii_crt_comments', {
   related: mediumint('crt_pst_related').notNull(),
   relatedPhotoID: mediumint('crt_pst_related_photo').notNull(),
   createdAt: int('crt_pst_dateline').notNull(),
-  content: htmlEscapedString('mediumtext')('crt_pst_content').notNull(),
+  content: mediumtext('crt_pst_content').notNull(),
   state: tinyint('crt_pst_state').notNull(),
 });
 
@@ -151,7 +152,7 @@ export const chiiEpComments = mysqlTable('chii_ep_comments', {
   uid: mediumint('ep_pst_uid').notNull(),
   related: mediumint('ep_pst_related').notNull(),
   createdAt: int('ep_pst_dateline').notNull(),
-  content: htmlEscapedString('mediumtext')('ep_pst_content').notNull(),
+  content: mediumtext('ep_pst_content').notNull(),
   state: tinyint('ep_pst_state').notNull(),
 });
 
@@ -192,7 +193,7 @@ export const chiiGroups = mysqlTable('chii_groups', {
   topics: mediumint('grp_topics').notNull(),
   posts: mediumint('grp_posts').notNull(),
   members: mediumint('grp_members').default(1).notNull(),
-  desc: htmlEscapedString('text')('grp_desc').notNull(),
+  desc: text('grp_desc').notNull(),
   updatedAt: int('grp_lastpost').notNull(),
   createdAt: int('grp_builddate').notNull(),
   accessible: customBoolean('grp_accessible').default(true).notNull(),
@@ -223,7 +224,7 @@ export const chiiGroupPosts = mysqlTable('chii_group_posts', {
   mid: mediumint('grp_pst_mid').notNull(),
   uid: mediumint('grp_pst_uid').notNull(),
   related: mediumint('grp_pst_related').notNull(),
-  content: htmlEscapedString('mediumtext')('grp_pst_content').notNull(),
+  content: mediumtext('grp_pst_content').notNull(),
   state: tinyint('grp_pst_state').notNull(),
   createdAt: int('grp_pst_dateline').default(0).notNull(),
 });
@@ -232,7 +233,7 @@ export const chiiIndexes = mysqlTable('chii_index', {
   id: mediumint('idx_id').autoincrement().notNull(),
   type: tinyint('idx_type').default(0).notNull(),
   title: htmlEscapedString('varchar')('idx_title', { length: 80 }).notNull(),
-  desc: htmlEscapedString('mediumtext')('idx_desc').notNull(),
+  desc: mediumtext('idx_desc').notNull(),
   replies: mediumint('idx_replies').notNull(),
   total: mediumint('idx_subject_total').notNull(),
   collects: mediumint('idx_collects').notNull(),
@@ -257,7 +258,7 @@ export const chiiIndexComments = mysqlTable('chii_index_comments', {
   uid: mediumint('idx_pst_uid').notNull(),
   related: mediumint('idx_pst_related').notNull(),
   createdAt: int('idx_pst_dateline').notNull(),
-  content: htmlEscapedString('mediumtext')('idx_pst_content').notNull(),
+  content: mediumtext('idx_pst_content').notNull(),
 });
 
 export const chiiIndexRelated = mysqlTable('chii_index_related', {
@@ -306,9 +307,9 @@ export const chiiUsers = mysqlTable('chii_members', {
 
 export const chiiUserFields = mysqlTable('chii_memberfields', {
   uid: mediumint('uid').notNull(),
-  site: varchar('site', { length: 75 }).default('').notNull(),
+  site: htmlEscapedString('varchar')('site', { length: 75 }).default('').notNull(),
   location: varchar('location', { length: 30 }).default('').notNull(),
-  bio: htmlEscapedString('text')('bio').notNull(),
+  bio: text('bio').notNull(),
   homepage: mediumtext('homepage').notNull(),
   privacy: mediumtext('privacy').notNull(),
   blocklist: mediumtext('blocklist').notNull(),
@@ -317,7 +318,7 @@ export const chiiUserFields = mysqlTable('chii_memberfields', {
 export const chiiUserNetworkServices = mysqlTable('chii_network_services', {
   uid: mediumint('ns_uid').notNull(),
   serviceID: tinyint('ns_service_id').notNull(),
-  account: varchar('ns_account', { length: 255 }).notNull(),
+  account: htmlEscapedString('varchar')('ns_account', { length: 255 }).notNull(),
   createdAt: int('ns_dateline').notNull(),
 });
 
@@ -461,7 +462,7 @@ export const chiiPms = mysqlTable('chii_pms', {
   msgNew: tinyint('msg_new').default(0).notNull(),
   msgTitle: htmlEscapedString('varchar')('msg_title', { length: 75 }).notNull(),
   msgDateline: int('msg_dateline').default(0).notNull(),
-  msgMessage: htmlEscapedString('text')('msg_message').notNull(),
+  msgMessage: text('msg_message').notNull(),
   msgRelatedMain: int('msg_related_main').default(0).notNull(),
   msgRelated: int('msg_related').notNull(),
   msgSdeleted: tinyint('msg_sdeleted').default(0).notNull(),
@@ -475,7 +476,7 @@ export const chiiPrsnComments = mysqlTable('chii_prsn_comments', {
   related: mediumint('prsn_pst_related').notNull(),
   relatedPhotoID: mediumint('prsn_pst_related_photo').notNull(),
   createdAt: int('prsn_pst_dateline').notNull(),
-  content: htmlEscapedString('mediumtext')('prsn_pst_content').notNull(),
+  content: mediumtext('prsn_pst_content').notNull(),
   state: tinyint('prsn_pst_state').notNull(),
 });
 
@@ -625,7 +626,7 @@ export const chiiSubjectRev = mysqlTable('chii_subject_revisions', {
   createdAt: int('rev_dateline').default(0).notNull(),
   name: htmlEscapedString('varchar')('rev_name', { length: 80 }).notNull(),
   nameCN: htmlEscapedString('varchar')('rev_name_cn', { length: 80 }).notNull(),
-  infobox: mediumtext('rev_field_infobox').notNull(),
+  infobox: htmlEscapedString('mediumtext')('rev_field_infobox').notNull(),
   metaTags: mediumtext('rev_field_meta_tags').notNull(),
   summary: mediumtext('rev_field_summary').notNull(),
   revVoteField: mediumtext('rev_vote_field').default('').notNull(),
@@ -651,7 +652,7 @@ export const chiiSubjectPosts = mysqlTable('chii_subject_posts', {
   mid: mediumint('sbj_pst_mid').notNull(),
   uid: mediumint('sbj_pst_uid').notNull(),
   related: mediumint('sbj_pst_related').notNull(),
-  content: htmlEscapedString('mediumtext')('sbj_pst_content').notNull(),
+  content: mediumtext('sbj_pst_content').notNull(),
   state: tinyint('sbj_pst_state').notNull(),
   createdAt: int('sbj_pst_dateline').default(0).notNull(),
 });
@@ -719,7 +720,7 @@ export const chiiBlogComments = mysqlTable('chii_blog_comments', {
   uid: mediumint('blg_pst_uid').notNull(),
   related: mediumint('blg_pst_related').notNull(),
   createdAt: int('blg_pst_dateline').notNull(),
-  content: htmlEscapedString('mediumtext')('blg_pst_content').notNull(),
+  content: mediumtext('blg_pst_content').notNull(),
 });
 
 export const chiiBlogEntries = mysqlTable('chii_blog_entry', {
@@ -728,7 +729,7 @@ export const chiiBlogEntries = mysqlTable('chii_blog_entry', {
   uid: mediumint('entry_uid').notNull(),
   title: htmlEscapedString('varchar')('entry_title', { length: 80 }).notNull(),
   icon: varchar('entry_icon', { length: 255 }).notNull(),
-  content: htmlEscapedString('mediumtext')('entry_content').notNull(),
+  content: mediumtext('entry_content').notNull(),
   tags: mediumtext('entry_tags').notNull(),
   views: mediumint('entry_views').notNull(),
   replies: mediumint('entry_replies').notNull(),
