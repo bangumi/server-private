@@ -418,7 +418,7 @@ export const TimelineWriter: TimelineDatabaseWriter = {
       cat: TimelineCat.Status,
       type: TimelineStatusType.Sign,
       related: '',
-      memo: payload.sign,
+      memo: lo.escape(payload.sign),
       img: '',
       batch: false,
       source: payload.source,
