@@ -11,11 +11,17 @@ export const TagCat = Object.freeze({
   Meta: 3,
 });
 
+// 标签名会原样输出到未转义的旧站模板里，这些字符会破坏 HTML/属性/内联 JS 上下文
+const unsafeTagChars = /[<>"'\\]/;
+
 export function validateTags(tags: string[]): string[] {
   const result = new Set<string>();
   for (const tag of tags) {
     const t = tag.trim().normalize('NFKC');
     if (t.length < 2) {
+      continue;
+    }
+    if (unsafeTagChars.test(t)) {
       continue;
     }
     if (dam.needReview(t)) {
