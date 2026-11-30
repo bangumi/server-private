@@ -79,7 +79,12 @@ export async function setup(app: App) {
       const [i] = await db
         .select()
         .from(schema.chiiSubjectImgs)
-        .where(op.eq(schema.chiiSubjectImgs.imgSubjectId, subjectID))
+        .where(
+          op.and(
+            op.eq(schema.chiiSubjectImgs.imgId, imageID),
+            op.eq(schema.chiiSubjectImgs.imgSubjectId, subjectID),
+          ),
+        )
         .limit(1);
 
       if (!i) {
@@ -92,7 +97,7 @@ export async function setup(app: App) {
         await t
           .update(schema.chiiSubjectImgs)
           .set({ imgBan: 1 })
-          .where(op.eq(schema.chiiSubjectImgs.imgId, imageID));
+          .where(op.eq(schema.chiiSubjectImgs.imgId, i.imgId));
       });
 
       await Subject.onSubjectVote(subjectID);
