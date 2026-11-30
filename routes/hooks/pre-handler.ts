@@ -7,7 +7,6 @@ import * as auth from '@app/lib/auth/index.ts';
 import {
   EmailNotVerifiedError,
   emptyAuth,
-  isEmailVerified,
   NeedLoginError,
   NotAllowedError,
 } from '@app/lib/auth/index.ts';
@@ -51,7 +50,7 @@ export function requireEmailVerified(s: string) {
       throw new NeedLoginError(s);
     }
 
-    if (!(await isEmailVerified(auth.userID))) {
+    if (!auth.emailVerified) {
       throw new EmailNotVerifiedError(s);
     }
   };
