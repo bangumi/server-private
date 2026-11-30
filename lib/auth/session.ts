@@ -100,7 +100,15 @@ async function authByPassword(userID: number, password: string): Promise<IAuth |
     return null;
   }
 
-  return await auth.byUserID(userID);
+  try {
+    return await auth.byUserID(userID);
+  } catch (error) {
+    // treat a banned account's session as logged out and let the caller clear the cookie
+    if (error instanceof auth.UserBannedError) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 export async function revoke(sessionID: string) {

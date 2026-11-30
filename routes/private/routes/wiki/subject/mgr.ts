@@ -43,7 +43,7 @@ export function setup(app: App) {
       await db.transaction(async (t) => {
         await t
           .update(schema.chiiSubjects)
-          .set({ ban: 1 })
+          .set({ ban: 2 })
           .where(op.eq(schema.chiiSubjects.id, body.subjectID));
 
         await t.insert(schema.chiiSubjectRev).values({
@@ -96,10 +96,19 @@ export function setup(app: App) {
 
       await rateLimit(LimitAction.Wiki, auth.userID);
       await db.transaction(async (t) => {
-        await t
+        const [result] = await t
           .update(schema.chiiSubjects)
           .set({ ban: 0 })
-          .where(op.eq(schema.chiiSubjects.id, body.subjectID));
+          .where(
+            op.and(
+              op.eq(schema.chiiSubjects.id, body.subjectID),
+              op.eq(schema.chiiSubjects.ban, 2),
+            ),
+          );
+
+        if (result.affectedRows === 0) {
+          return;
+        }
 
         await t.insert(schema.chiiSubjectRev).values({
           type: RevType.subjectUnlock,
