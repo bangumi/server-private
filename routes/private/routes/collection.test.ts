@@ -57,6 +57,7 @@ describe('subject collection', () => {
         ...emptyAuth(),
         login: true,
         userID: 382951,
+        emailVerified: true,
       },
     });
     await app.register(setup);
@@ -74,6 +75,7 @@ describe('subject collection', () => {
         ...emptyAuth(),
         login: true,
         userID: 382951,
+        emailVerified: true,
       },
     });
     await app.register(setup);
@@ -188,6 +190,7 @@ describe('subject collection', () => {
         ...emptyAuth(),
         login: true,
         userID: 382951,
+        emailVerified: true,
       },
     });
     await app.register(setup);
@@ -227,6 +230,7 @@ describe('subject collection', () => {
         ...emptyAuth(),
         login: true,
         userID: 382951,
+        emailVerified: true,
       },
     });
     await app.register(setup);
@@ -271,6 +275,7 @@ describe('character collection', () => {
         ...emptyAuth(),
         login: true,
         userID: 382951,
+        emailVerified: true,
       },
     });
     await app.register(setup);
@@ -290,6 +295,7 @@ describe('person collection', () => {
         ...emptyAuth(),
         login: true,
         userID: 382951,
+        emailVerified: true,
       },
     });
     await app.register(setup);
@@ -309,6 +315,7 @@ describe('index collection', () => {
         ...emptyAuth(),
         login: true,
         userID: 382951,
+        emailVerified: true,
       },
     });
     await app.register(setup);

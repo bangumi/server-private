@@ -313,6 +313,8 @@ export const chiiUserFields = mysqlTable('chii_memberfields', {
   homepage: mediumtext('homepage').notNull(),
   privacy: mediumtext('privacy').notNull(),
   blocklist: mediumtext('blocklist').notNull(),
+  emailVerified: tinyint('email_verified').default(0).notNull(),
+  emailVerifyDateline: int('email_verify_dateline').default(0).notNull(),
   resetPasswordForce: tinyint('reset_password_force').default(0).notNull(),
 });
 

@@ -17,17 +17,17 @@ const app = createTestServer();
 await app.register(setup);
 
 const loginApp = createTestServer({
-  auth: { ...emptyAuth(), login: true, userID: testUserID },
+  auth: { ...emptyAuth(), login: true, userID: testUserID, emailVerified: true },
 });
 await loginApp.register(setup);
 
 const otherLoginApp = createTestServer({
-  auth: { ...emptyAuth(), login: true, userID: testUserID + 1 },
+  auth: { ...emptyAuth(), login: true, userID: testUserID + 1, emailVerified: true },
 });
 await otherLoginApp.register(setup);
 
 const viewerApp = createTestServer({
-  auth: { ...emptyAuth(), login: true, userID: 900_108 },
+  auth: { ...emptyAuth(), login: true, userID: 900_108, emailVerified: true },
 });
 await viewerApp.register(setup);
 
