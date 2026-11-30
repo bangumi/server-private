@@ -192,7 +192,10 @@ const requireAuthorizationNavigation: onRequestHookHandler = (req, reply, done) 
   if (!developing) {
     const mode = req.headers['sec-fetch-mode'];
     const dest = req.headers['sec-fetch-dest'];
-    if ((mode !== undefined && mode !== 'navigate') || (dest !== undefined && dest !== 'document')) {
+    if (
+      (mode !== undefined && mode !== 'navigate') ||
+      (dest !== undefined && dest !== 'document')
+    ) {
       reply
         .code(StatusCodes.FORBIDDEN)
         .type('text/plain; charset=utf-8')
