@@ -3,6 +3,9 @@ import t from 'typebox';
 
 import { db, op, schema } from '@app/drizzle';
 import { invalidateTokenCache, NotAllowedError } from '@app/lib/auth/index.ts';
+import { CSRF } from '@app/lib/csrf.ts';
+import { BadRequestError } from '@app/lib/error.ts';
+import { LegacyDefaultScope, Scope, scopeColumnValue, ScopeDescription } from '@app/lib/scope.ts';
 import { randomBase62String } from '@app/lib/utils/index.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
 import { redirectIfNotLogin, requireLogin } from '@app/routes/hooks/pre-handler.ts';
@@ -15,7 +18,11 @@ interface TokenInfo {
   name: string;
 }
 
+const ScopeName = t.Union(Object.keys(Scope.properties).map((name) => t.Literal(name)));
+
 export function setup(app: App) {
+  const csrf = new CSRF();
+
   app.delete(
     '/access-tokens',
     {
@@ -56,30 +63,45 @@ export function setup(app: App) {
         body: t.Object({
           name: t.String({}),
           days: t.Integer({ minimum: 1 }),
+          csrf_token: t.String({}),
+          scope: t.Optional(t.Array(ScopeName)),
         }),
         response: {
           200: t.String(),
         },
       },
-      preHandler: [requireLogin('delete your token')],
+      preHandler: [requireLogin('create your token')],
     },
-    async ({ auth, body: { days, name } }) => {
+    async (req, reply) => {
+      const fetchSite = req.headers['sec-fetch-site'];
+      if (fetchSite && fetchSite !== 'same-origin') {
+        throw new NotAllowedError('create tokens from cross-site requests');
+      }
+
+      if (!csrf.verifyToken(req.body.csrf_token, req)) {
+        throw new BadRequestError('Invalid CSRF token');
+      }
+
+      const { auth, body } = req;
       await rateLimit(LimitAction.User, auth.userID);
       const token = await randomBase62String(40);
+      const scopes = body.scope ? [...new Set(body.scope)] : Object.keys(LegacyDefaultScope());
       await db.insert(schema.chiiAccessToken).values({
         userID: auth.userID.toString(),
         expiredAt: DateTime.now()
-          .plus(Duration.fromObject({ day: days }))
+          .plus(Duration.fromObject({ day: body.days }))
           .toJSDate(),
         type: TokenType.AccessToken,
         clientID: '',
         accessToken: token,
+        scope: scopeColumnValue(scopes),
         info: JSON.stringify({
-          name: name,
+          name: body.name,
           created_at: new Date().toISOString(),
         } satisfies TokenInfo),
       });
 
+      reply.header('Cache-Control', 'no-store');
       return JSON.stringify(token);
     },
   );
@@ -137,8 +159,17 @@ export function setup(app: App) {
   app.get(
     '/access-token/create',
     { preHandler: [redirectIfNotLogin], schema: { hide: true } },
-    async (_req, reply) => {
-      await reply.view('token/create');
+    async (req, reply) => {
+      const csrfToken = await csrf.newToken(req, reply);
+      const defaultScopes = new Set(Object.keys(LegacyDefaultScope()));
+      const scopes = Object.entries(ScopeDescription).map(([name, description]) => ({
+        name,
+        description,
+        checked: defaultScopes.has(name),
+      }));
+
+      reply.header('Cache-Control', 'no-store');
+      await reply.view('token/create', { csrfToken, scopes });
     },
   );
 }

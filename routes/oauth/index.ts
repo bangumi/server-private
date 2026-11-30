@@ -2,7 +2,7 @@ import Cookie from '@fastify/cookie';
 import { createError } from '@fastify/error';
 import formBody from '@fastify/formbody';
 import { sql } from 'drizzle-orm';
-import type { FastifySchema, onRequestHookHandler } from 'fastify';
+import type { onRequestHookHandler } from 'fastify';
 import { StatusCodes } from 'http-status-codes';
 import { DateTime, Duration } from 'luxon';
 import type { Static } from 'typebox';
@@ -12,6 +12,7 @@ import { db, op, schema } from '@app/drizzle';
 import { NeedLoginError } from '@app/lib/auth/index.ts';
 import { cookiesPluginOption } from '@app/lib/auth/session.ts';
 import config, { developing, redisOauthPrefix } from '@app/lib/config.ts';
+import { CSRF } from '@app/lib/csrf.ts';
 import { BadRequestError } from '@app/lib/error.ts';
 import redis from '@app/lib/redis.ts';
 import {
@@ -24,7 +25,7 @@ import * as fetcher from '@app/lib/types/fetcher.ts';
 import { fetchUserX } from '@app/lib/user/utils.ts';
 import { randomBase64url } from '@app/lib/utils/index.ts';
 import { Auth } from '@app/routes/hooks/pre-handler.ts';
-import type { App, Reply, Request } from '@app/routes/type.ts';
+import type { App } from '@app/routes/type.ts';
 
 // valid in 2 weeks
 const ACCESS_TOKEN_TTL_SECONDS = 1209600;
@@ -128,36 +129,6 @@ export async function setup(app: App) {
 
   await app.register(formBody);
   await app.register(userOauthRoutes);
-}
-
-class CSRF {
-  async newToken(req: Request<FastifySchema>, reply: Reply<FastifySchema>): Promise<string> {
-    const currentSignedCsrfSecretCookie = req.cookies['csrf-secret'];
-    if (currentSignedCsrfSecretCookie) {
-      const r = req.unsignCookie(currentSignedCsrfSecretCookie);
-      if (r.valid) {
-        return currentSignedCsrfSecretCookie;
-      }
-    }
-
-    const token = req.auth.userID.toString() + ':' + (await randomBase64url(30));
-    const v = reply.signCookie(token);
-    reply.cookie('csrf-secret', v, { httpOnly: true, secure: true });
-    return v;
-  }
-
-  verifyToken(token: string, req: Request<FastifySchema>): boolean {
-    if (token !== req.cookies['csrf-secret']) {
-      return false;
-    }
-
-    const r = req.unsignCookie(token);
-    if (!r.valid) {
-      return false;
-    }
-
-    return r.value.startsWith(req.auth.userID.toString() + ':');
-  }
 }
 
 interface ReqInfo {
