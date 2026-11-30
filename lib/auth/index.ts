@@ -6,8 +6,7 @@ import { compare } from '@node-rs/bcrypt';
 import { db, op, schema } from '@app/drizzle';
 import { TypedCache } from '@app/lib/cache.ts';
 import { parseScopeColumn, type TokenScope } from '@app/lib/scope.ts';
-import type * as res from '@app/lib/types/res.ts';
-import { fetchPermission, type Permission } from '@app/lib/user/perm';
+import { fetchPermission, isBanned, type Permission } from '@app/lib/user/perm';
 import {
   canViewNsfwSubject,
   fetchPrivacyByUserID,
@@ -38,6 +37,12 @@ export const NotAllowedError = createError<[string]>(
   'NOT_ALLOWED',
   `you don't have permission to %s`,
   403,
+);
+
+export const UserBannedError = createError<[]>(
+  'USER_BANNED',
+  'this account has been banned or deleted',
+  401,
 );
 
 export const UserGroup = Object.freeze({
@@ -93,8 +98,8 @@ export async function byHeader(key: string | string[] | undefined): Promise<IAut
 
 const tokenAuthCache = TypedCache<
   string,
-  { user: res.ISlimUser; appID: string; scope: TokenScope; expiredAt: number }
->((token) => `auth:v4:token:${token}`);
+  { userID: number; appID: string; scope: TokenScope; expiredAt: number }
+>((token) => `auth:v5:token:${token}`);
 
 export async function invalidateTokenCache(accessToken: string): Promise<void> {
   await tokenAuthCache.del(accessToken);
@@ -103,7 +108,7 @@ export async function invalidateTokenCache(accessToken: string): Promise<void> {
 export async function byToken(accessToken: string): Promise<IAuth | null> {
   const cached = await tokenAuthCache.get(accessToken);
   if (cached && cached.expiredAt > Date.now()) {
-    return await userToAuth(cached.user, cached.appID, cached.scope);
+    return await userToAuth(cached.userID, cached.appID, cached.scope);
   }
 
   const token = await db.query.chiiAccessToken.findFirst({
@@ -121,13 +126,13 @@ export async function byToken(accessToken: string): Promise<IAuth | null> {
     throw new Error('access token without user id');
   }
 
-  const u = await fetchUserX(intval(token.userID));
+  const userID = intval(token.userID);
   const scope = parseScopeColumn(token.scope);
 
   await tokenAuthCache.set(
     accessToken,
     {
-      user: u,
+      userID,
       appID: token.clientID,
       scope,
       expiredAt: token.expiredAt.getTime(),
@@ -135,7 +140,7 @@ export async function byToken(accessToken: string): Promise<IAuth | null> {
     60 * 60 * 24,
   );
 
-  return await userToAuth(u, token.clientID, scope);
+  return await userToAuth(userID, token.clientID, scope);
 }
 
 const passwordCache = TypedCache<number, string>((userID) => `auth:password:${userID}`);
@@ -156,19 +161,8 @@ export async function invalidatePasswordCache(userID: number): Promise<void> {
   await passwordCache.del(userID);
 }
 
-const userCache = TypedCache<number, res.ISlimUser>((userID) => `auth:v2:user:${userID}`);
-
 export async function byUserID(userID: number): Promise<IAuth> {
-  const cached = await userCache.get(userID);
-  if (cached) {
-    return await userToAuth(cached);
-  }
-
-  const u = await fetchUserX(userID);
-
-  await userCache.set(userID, u, 60 * 60);
-
-  return await userToAuth(u);
+  return await userToAuth(userID);
 }
 
 export function emptyAuth(): IAuth {
@@ -184,12 +178,13 @@ export function emptyAuth(): IAuth {
   };
 }
 
-async function userToAuth(
-  user: res.ISlimUser,
-  appID = '',
-  scope: TokenScope = null,
-): Promise<IAuth> {
+async function userToAuth(userID: number, appID = '', scope: TokenScope = null): Promise<IAuth> {
+  const user = await fetchUserX(userID);
   const perms = await fetchPermission(user.group);
+  if (isBanned(perms)) {
+    throw new UserBannedError();
+  }
+
   const privacy = await fetchPrivacyByUserID(user.id);
   const showNsfwSubject = isNsfwSubjectPreferenceEnabled(privacy);
   return {
