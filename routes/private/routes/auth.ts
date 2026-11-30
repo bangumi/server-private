@@ -3,7 +3,13 @@ import httpCodes from 'http-status-codes';
 import t from 'typebox';
 
 import { db, op, schema } from '@app/drizzle';
-import { comparePassword, NeedLoginError, UserBannedError } from '@app/lib/auth/index.ts';
+import {
+  comparePassword,
+  isForceResetPassword,
+  NeedLoginError,
+  ResetPasswordRequiredError,
+  UserBannedError,
+} from '@app/lib/auth/index.ts';
 import * as session from '@app/lib/auth/session.ts';
 import { CookieKey } from '@app/lib/auth/session.ts';
 import config, { redisPrefix } from '@app/lib/config.ts';
@@ -134,6 +140,10 @@ dev.bgm38.tv 域名使用测试用的 site-key \`1x00000000000000000000AA\``,
             },
             'x-examples': res.formatErrors(new CaptchaError(), new EmailOrPasswordError()),
           }),
+          403: res.Ref(res.Error, {
+            description: '账号被要求重置密码',
+            'x-examples': res.formatErrors(new ResetPasswordRequiredError()),
+          }),
           429: res.Ref(res.Error, {
             description: '失败次数太多，需要过一段时间再重试',
             headers: {
@@ -180,6 +190,10 @@ dev.bgm38.tv 域名使用测试用的 site-key \`1x00000000000000000000AA\``,
       const perms = await fetchPermission(user.groupid);
       if (isBanned(perms)) {
         throw new UserBannedError();
+      }
+
+      if (await isForceResetPassword(user.id)) {
+        throw new ResetPasswordRequiredError();
       }
 
       const token = await session.create({

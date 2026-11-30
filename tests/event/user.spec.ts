@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 
 import { db, op, schema } from '@app/drizzle';
 import { handleFields, handleFriend } from '@app/event/user.ts';
+import { isForceResetPassword } from '@app/lib/auth/index.ts';
 import redis from '@app/lib/redis.ts';
 import {
   getFollowersCacheKey,
@@ -64,6 +65,35 @@ test('should invalidate user privacy cache from memberfields event', async () =>
   });
 
   await expect(fetchPrivacyByUserID(testUserID)).resolves.toBe('{"show_nsfw_subject":1}');
+});
+
+test('should invalidate force reset password cache from memberfields event', async () => {
+  await db
+    .update(schema.chiiUserFields)
+    .set({ resetPasswordForce: 1 })
+    .where(op.eq(schema.chiiUserFields.uid, testUserID));
+  await expect(isForceResetPassword(testUserID)).resolves.toBe(true);
+
+  // the flag is cleared by the password reset flow, the cached value must be dropped
+  await db
+    .update(schema.chiiUserFields)
+    .set({ resetPasswordForce: 0 })
+    .where(op.eq(schema.chiiUserFields.uid, testUserID));
+  await expect(isForceResetPassword(testUserID)).resolves.toBe(true);
+
+  await handleFields({
+    topic: 'debezium.chii.bangumi.chii_memberfields',
+    key: JSON.stringify({ uid: testUserID }),
+    value: Buffer.from(
+      JSON.stringify({
+        op: 'u',
+        before: { reset_password_force: 1 },
+        after: { reset_password_force: 0 },
+      }),
+    ),
+  });
+
+  await expect(isForceResetPassword(testUserID)).resolves.toBe(false);
 });
 
 test('should invalidate friendship caches from friend event', async () => {
