@@ -28,6 +28,54 @@ const createApp = async () => {
   return app;
 };
 
+describe('oauth authorization navigation', () => {
+  test('rejects fetch and iframe requests before authentication and validation', async () => {
+    const app = createTestServer();
+    await app.register(userOauthRoutes);
+
+    for (const method of ['GET', 'POST'] as const) {
+      for (const headers of [
+        { 'sec-fetch-mode': 'cors', 'sec-fetch-dest': 'empty', 'sec-fetch-site': 'same-origin' },
+        { 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'iframe' },
+        { 'sec-fetch-mode': 'same-origin' },
+        { 'sec-fetch-dest': 'empty' },
+      ]) {
+        const response = await app.inject({ method, url: '/authorize', headers });
+        expect(response.statusCode).toBe(403);
+        expect(response.headers['cache-control']).toBe('no-store');
+        expect(response.headers['content-security-policy']).toBe("frame-ancestors 'none'");
+      }
+    }
+
+    await app.close();
+  });
+
+  test('preserves the login redirect for cross-site navigation and older clients', async () => {
+    const app = createTestServer();
+    await app.register(userOauthRoutes);
+
+    for (const headers of [
+      {
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-site': 'cross-site',
+      },
+      {},
+    ]) {
+      const response = await app.inject({
+        url: '/authorize',
+        query: { client_id: 'bgmabcdefg', response_type: 'code' },
+        headers,
+      });
+      expect(response.statusCode).toBe(302);
+      expect(response.headers.location).toMatch(/^\/login\?/);
+      expect(response.headers['cache-control']).toBe('no-store');
+    }
+
+    await app.close();
+  });
+});
+
 describe('oauth', () => {
   const clientID = 'bgmabcdefg';
   const redirectUri = 'bangumi://oauth/callback';
@@ -38,6 +86,11 @@ describe('oauth', () => {
 
     const res = await app.inject({
       url: '/authorize',
+      headers: {
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-site': 'cross-site',
+      },
       query: {
         client_id: clientID,
         response_type: 'code',
@@ -58,6 +111,9 @@ describe('oauth', () => {
       headers: {
         'content-type': 'application/x-www-form-urlencoded',
         cookie: `csrf-secret=${res.cookies.find((c) => c.name === 'csrf-secret')?.value}`,
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-site': 'same-origin',
       },
       payload: new URLSearchParams({
         client_id: 'bgmabcdefg',
@@ -79,7 +135,11 @@ describe('oauth', () => {
     const fetch_token = await app.inject({
       url: '/access_token',
       method: 'post',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-dest': 'empty',
+      },
       payload: new URLSearchParams({
         grant_type: 'authorization_code',
         code,
