@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { fetchPermission, isBanned } from './perm.ts';
+import { fetchPermission, isBanned, mergeUserPermission } from './perm.ts';
 
 test('should detect banned permission', () => {
   expect(isBanned({ ban_visit: true })).toBe(true);
@@ -38,4 +38,11 @@ test('should not fallback to empty permission', async () => {
       "user_list": true,
     }
   `);
+});
+
+test('personal permissions override group values, including explicit denials', () => {
+  const group = { ban_post: true, user_ban: true };
+  const permission = mergeUserPermission(group, '{"ban_post":"0","ban_subject_interest":"1"}');
+  expect(permission).toEqual({ ban_post: false, ban_subject_interest: true, user_ban: true });
+  expect(group.ban_post).toBe(true);
 });

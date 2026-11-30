@@ -3,14 +3,14 @@ import httpCodes from 'http-status-codes';
 import t from 'typebox';
 
 import { db, op, schema } from '@app/drizzle';
-import { isForceResetPassword } from '@app/lib/auth/index.ts';
+import { isForceResetPassword, UserGroup } from '@app/lib/auth/index.ts';
 import * as session from '@app/lib/auth/session.ts';
 import { CookieKey } from '@app/lib/auth/session.ts';
 import config from '@app/lib/config.ts';
 import { avatar } from '@app/lib/images.ts';
 import { Tag } from '@app/lib/openapi/index.ts';
 import * as passkey from '@app/lib/passkey/index.ts';
-import { fetchPermission, isBanned } from '@app/lib/user/perm.ts';
+import { fetchUserPermission, isBanned } from '@app/lib/user/perm.ts';
 import { createLimiter } from '@app/lib/utils/rate-limit/index.ts';
 import type { App } from '@app/routes/type.ts';
 
@@ -261,8 +261,8 @@ export async function setup(app: App) {
       }
 
       // Check account status
-      const perms = await fetchPermission(user.groupid);
-      if (isBanned(perms)) {
+      const perms = await fetchUserPermission(user);
+      if (user.groupid === UserGroup.Banned || isBanned(perms)) {
         throw new PasskeyLoginFailedError();
       }
 

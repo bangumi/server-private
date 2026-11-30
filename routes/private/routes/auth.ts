@@ -9,6 +9,7 @@ import {
   NeedLoginError,
   ResetPasswordRequiredError,
   UserBannedError,
+  UserGroup,
 } from '@app/lib/auth/index.ts';
 import * as session from '@app/lib/auth/session.ts';
 import { CookieKey } from '@app/lib/auth/session.ts';
@@ -18,7 +19,7 @@ import { avatar } from '@app/lib/images';
 import { Tag } from '@app/lib/openapi/index.ts';
 import { turnstile } from '@app/lib/services/turnstile.ts';
 import * as res from '@app/lib/types/res.ts';
-import { fetchPermission, isBanned } from '@app/lib/user/perm.ts';
+import { fetchUserPermission, isBanned } from '@app/lib/user/perm.ts';
 import { createLimiter } from '@app/lib/utils/rate-limit/index.ts';
 import { requireLogin } from '@app/routes/hooks/pre-handler.ts';
 import type { App } from '@app/routes/type.ts';
@@ -187,8 +188,8 @@ dev.bgm38.tv 域名使用测试用的 site-key \`1x00000000000000000000AA\``,
         throw new EmailOrPasswordError();
       }
 
-      const perms = await fetchPermission(user.groupid);
-      if (isBanned(perms)) {
+      const perms = await fetchUserPermission(user);
+      if (user.groupid === UserGroup.Banned || isBanned(perms)) {
         throw new UserBannedError();
       }
 
