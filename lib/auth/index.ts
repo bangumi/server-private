@@ -50,9 +50,9 @@ export const ResetPasswordRequiredError = createError<[]>(
   403,
 );
 
-export const EmailNotVerifiedError = createError<[string]>(
+export const EmailNotVerifiedError = createError<[]>(
   'EMAIL_NOT_VERIFIED',
-  'you need to verify your email before %s',
+  'you need to verify your email before using this API',
   403,
 );
 
@@ -198,7 +198,7 @@ async function fetchAuthUser(userID: number): Promise<AuthUser> {
       emailVerifyDateline: schema.chiiUserFields.emailVerifyDateline,
     })
     .from(schema.chiiUsers)
-    .leftJoin(schema.chiiUserFields, op.eq(schema.chiiUsers.id, schema.chiiUserFields.uid))
+    .innerJoin(schema.chiiUserFields, op.eq(schema.chiiUsers.id, schema.chiiUserFields.uid))
     .where(op.eq(schema.chiiUsers.id, userID))
     .limit(1);
   if (!user) {
@@ -209,10 +209,8 @@ async function fetchAuthUser(userID: number): Promise<AuthUser> {
     group: user.groupid,
     joinedAt: user.regdate,
     acl: user.acl,
-    // legacy rule: accounts without a verify dateline predate email verification
-    emailVerified:
-      user.emailVerifyDateline !== null &&
-      (user.emailVerified !== 0 || user.emailVerifyDateline === 0),
+    // legacy rule: an empty verify dateline means the account predates email verification
+    emailVerified: user.emailVerified !== 0 || user.emailVerifyDateline === 0,
   };
 }
 
@@ -278,6 +276,10 @@ async function userToAuth(user: AuthUser, appID = '', scope: TokenScope = null):
   const permission = await fetchUserPermission({ groupid: user.group, acl: user.acl });
   if (user.group === UserGroup.Banned || isBanned(permission)) {
     throw new UserBannedError();
+  }
+
+  if (!user.emailVerified) {
+    throw new EmailNotVerifiedError();
   }
 
   const privacy = await fetchPrivacyByUserID(userID);

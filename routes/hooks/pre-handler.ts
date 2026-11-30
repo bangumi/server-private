@@ -4,12 +4,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import * as authCode from '@app/lib/auth/authcode.ts';
 import type { IAuth } from '@app/lib/auth/index.ts';
 import * as auth from '@app/lib/auth/index.ts';
-import {
-  EmailNotVerifiedError,
-  emptyAuth,
-  NeedLoginError,
-  NotAllowedError,
-} from '@app/lib/auth/index.ts';
+import { emptyAuth, NeedLoginError, NotAllowedError } from '@app/lib/auth/index.ts';
 import * as session from '@app/lib/auth/session.ts';
 import { CookieKey, LegacyCookieKey } from '@app/lib/auth/session.ts';
 import config from '@app/lib/config.ts';
@@ -40,18 +35,6 @@ export function requireScope(scope: string) {
 
     if (!hasScope(auth.scope, scope)) {
       throw new NotAllowedError(scope);
-    }
-  };
-}
-
-export function requireEmailVerified(s: string) {
-  return async ({ auth }: { auth: IAuth }) => {
-    if (!auth.login) {
-      throw new NeedLoginError(s);
-    }
-
-    if (!auth.emailVerified) {
-      throw new EmailNotVerifiedError(s);
     }
   };
 }

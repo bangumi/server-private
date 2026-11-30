@@ -157,7 +157,7 @@ test('should invalidate user auth cache when email verification changes from mem
     ),
   });
 
-  await expect(byUserID(testUserID)).resolves.toMatchObject({ emailVerified: false });
+  await expect(byUserID(testUserID)).rejects.toMatchObject({ code: 'EMAIL_NOT_VERIFIED' });
 });
 
 test('should invalidate friendship caches from friend event', async () => {
