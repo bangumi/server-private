@@ -1,4 +1,4 @@
-import { invalidatePasswordCache } from '@app/lib/auth/index.ts';
+import { invalidateForceResetPasswordCache, invalidatePasswordCache } from '@app/lib/auth/index.ts';
 import redis from '@app/lib/redis.ts';
 import { getPrivacyCacheKey, getSlimCacheKey } from '@app/lib/user/cache';
 import { invalidateFriendshipCaches } from '@app/lib/user/utils.ts';
@@ -45,14 +45,28 @@ export async function handle({ key, value }: KafkaMessage) {
   }
 }
 
+interface UserFieldsPayload {
+  op: EventOp;
+  before?: {
+    reset_password_force: number;
+  } | null;
+  after?: {
+    reset_password_force: number;
+  } | null;
+}
+
 export async function handleFields({ key, value }: KafkaMessage) {
   const idx = JSON.parse(key) as UserKey;
-  const payload = JSON.parse(value.toString()) as UserPayload;
+  const payload = JSON.parse(value.toString()) as UserFieldsPayload;
   switch (payload.op) {
     case EventOp.Create:
     case EventOp.Update:
     case EventOp.Delete: {
       await redis.del(getPrivacyCacheKey(idx.uid));
+
+      if (payload.before?.reset_password_force !== payload.after?.reset_password_force) {
+        await invalidateForceResetPasswordCache(idx.uid);
+      }
       break;
     }
     case EventOp.Snapshot: {
