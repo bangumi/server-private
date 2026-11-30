@@ -11,7 +11,7 @@ import t from 'typebox';
 import { db, op, schema } from '@app/drizzle';
 import { NeedLoginError } from '@app/lib/auth/index.ts';
 import { cookiesPluginOption } from '@app/lib/auth/session.ts';
-import config, { redisOauthPrefix } from '@app/lib/config.ts';
+import config, { developing, redisOauthPrefix } from '@app/lib/config.ts';
 import { BadRequestError } from '@app/lib/error.ts';
 import redis from '@app/lib/redis.ts';
 import {
@@ -189,14 +189,16 @@ const requireAuthorizationNavigation: onRequestHookHandler = (req, reply, done) 
   reply.header('Cache-Control', 'no-store');
 
   // Older clients may omit Fetch Metadata headers.
-  const mode = req.headers['sec-fetch-mode'];
-  const dest = req.headers['sec-fetch-dest'];
-  if ((mode !== undefined && mode !== 'navigate') || (dest !== undefined && dest !== 'document')) {
-    reply
-      .code(StatusCodes.FORBIDDEN)
-      .type('text/plain; charset=utf-8')
-      .send('OAuth authorization requires a top-level navigation.');
-    return;
+  if (!developing) {
+    const mode = req.headers['sec-fetch-mode'];
+    const dest = req.headers['sec-fetch-dest'];
+    if ((mode !== undefined && mode !== 'navigate') || (dest !== undefined && dest !== 'document')) {
+      reply
+        .code(StatusCodes.FORBIDDEN)
+        .type('text/plain; charset=utf-8')
+        .send('OAuth authorization requires a top-level navigation.');
+      return;
+    }
   }
 
   done();
