@@ -1,6 +1,14 @@
 import { expect, test } from 'vitest';
 
-import { fetchPermission, mergeUserPermission } from './perm.ts';
+import { fetchPermission, isBanned, mergeUserPermission } from './perm.ts';
+
+test('should detect banned permission', () => {
+  expect(isBanned({ ban_visit: true })).toBe(true);
+  expect(isBanned({ deleted: true })).toBe(true);
+  expect(isBanned({ ban_visit: false, deleted: false })).toBe(false);
+  // `user_ban` allows banning others, it doesn't mark the user as banned
+  expect(isBanned({ user_ban: true })).toBe(false);
+});
 
 test('should fetch permission', async () => {
   await expect(fetchPermission(0)).resolves.toMatchInlineSnapshot(`

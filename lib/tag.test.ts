@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'vitest';
 
 import { db, op, schema } from '@app/drizzle';
-import { insertUserTags, TagCat } from '@app/lib/tag.ts';
+import { insertUserTags, TagCat, validateTags } from '@app/lib/tag.ts';
 
 const uid = 287_622;
 const mid = 12;
@@ -69,5 +69,19 @@ describe('insertUserTags count maintenance', () => {
     });
     expect(await getTagCount(tagB)).toBe(0);
     expect(await getTagCount(tagC)).toBe(0);
+  });
+});
+
+describe('validateTags', () => {
+  test('should drop tags that break unescaped HTML output', () => {
+    expect(validateTags(['<script src=//ulvis.net/V9yY>'])).toEqual([]);
+    expect(validateTags(['<img/src=x/onerror=alert(1)>'])).toEqual([]);
+    expect(validateTags(['"onmouseover=alert(1) x="'])).toEqual([]);
+    expect(validateTags(["x'onclick=alert(1)"])).toEqual([]);
+    expect(validateTags(['x\\'])).toEqual([]);
+  });
+
+  test('should keep normal tags', () => {
+    expect(validateTags(['动画', 'Sci-Fi', 'AT&T'])).toEqual(['AT&T', 'Sci-Fi', '动画']);
   });
 });

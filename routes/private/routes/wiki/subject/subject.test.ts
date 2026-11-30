@@ -449,7 +449,7 @@ describe('lock subject', () => {
       .select()
       .from(schema.chiiSubjects)
       .where(op.eq(schema.chiiSubjects.id, subjectID));
-    expect(subject?.ban).toBe(1);
+    expect(subject?.ban).toBe(2);
   });
 
   test('unlock subject', async () => {
@@ -471,6 +471,36 @@ describe('lock subject', () => {
       .from(schema.chiiSubjects)
       .where(op.eq(schema.chiiSubjects.id, subjectID));
     expect(subject?.ban).toBe(0);
+  });
+
+  test('unlock subject should not clear redirect', async () => {
+    const app = lockSubjectApp;
+    await db
+      .update(schema.chiiSubjects)
+      .set({ ban: 1 })
+      .where(op.eq(schema.chiiSubjects.id, subjectID));
+
+    const res = await app.inject({
+      url: '/unlock/subjects',
+      method: 'post',
+      payload: {
+        reason: 'string',
+        subjectID: subjectID,
+      },
+    });
+
+    expect(res.statusCode).toBe(200);
+
+    const [subject] = await db
+      .select()
+      .from(schema.chiiSubjects)
+      .where(op.eq(schema.chiiSubjects.id, subjectID));
+    expect(subject?.ban).toBe(1);
+
+    await db
+      .update(schema.chiiSubjects)
+      .set({ ban: 0 })
+      .where(op.eq(schema.chiiSubjects.id, subjectID));
   });
 });
 

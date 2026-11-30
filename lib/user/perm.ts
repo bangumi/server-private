@@ -9,6 +9,7 @@ export interface Permission {
   ban_post?: boolean;
   ban_subject_interest?: boolean;
   ban_visit?: boolean;
+  deleted?: boolean;
   doujin_subject_erase?: boolean;
   doujin_subject_lock?: boolean;
   ep_edit?: boolean;
@@ -48,6 +49,11 @@ const defaultPermission: Permission = {
 };
 
 const permissionCache = new Keyv({ ttl: 60 * 10 });
+
+/** Whether this permission set forbids the user from visiting the site or using the API. */
+export function isBanned(permission: Readonly<Permission>): boolean {
+  return permission.ban_visit === true || permission.deleted === true;
+}
 
 /** Cached locally */
 export async function fetchPermission(userGroup: number): Promise<Readonly<Permission>> {

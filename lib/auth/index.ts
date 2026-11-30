@@ -6,7 +6,7 @@ import { compare } from '@node-rs/bcrypt';
 import { db, op, schema } from '@app/drizzle';
 import { TypedCache } from '@app/lib/cache.ts';
 import { parseScopeColumn, type TokenScope } from '@app/lib/scope.ts';
-import { fetchUserPermission, type Permission } from '@app/lib/user/perm';
+import { fetchUserPermission, isBanned, type Permission } from '@app/lib/user/perm';
 import {
   canViewNsfwSubject,
   fetchPrivacyByUserID,
@@ -36,6 +36,12 @@ export const NotAllowedError = createError<[string]>(
   'NOT_ALLOWED',
   `you don't have permission to %s`,
   403,
+);
+
+export const UserBannedError = createError<[]>(
+  'USER_BANNED',
+  'this account has been banned or deleted',
+  401,
 );
 
 export const UserGroup = Object.freeze({
@@ -215,6 +221,9 @@ export function emptyAuth(): IAuth {
 async function userToAuth(user: AuthUser, appID = '', scope: TokenScope = null): Promise<IAuth> {
   const userID = user.id;
   const permission = await fetchUserPermission({ groupid: user.group, acl: user.acl });
+  if (user.group === UserGroup.Banned || isBanned(permission)) {
+    throw new UserBannedError();
+  }
 
   const privacy = await fetchPrivacyByUserID(userID);
   return {
