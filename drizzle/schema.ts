@@ -313,6 +313,7 @@ export const chiiUserFields = mysqlTable('chii_memberfields', {
   homepage: mediumtext('homepage').notNull(),
   privacy: mediumtext('privacy').notNull(),
   blocklist: mediumtext('blocklist').notNull(),
+  resetPasswordForce: tinyint('reset_password_force').default(0).notNull(),
 });
 
 export const chiiUserNetworkServices = mysqlTable('chii_network_services', {

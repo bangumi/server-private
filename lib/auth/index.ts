@@ -44,6 +44,12 @@ export const UserBannedError = createError<[]>(
   401,
 );
 
+export const ResetPasswordRequiredError = createError<[]>(
+  'RESET_PASSWORD_REQUIRED',
+  'you need to reset your password before login',
+  403,
+);
+
 export const UserGroup = Object.freeze({
   Unknown: 0,
   Admin: 1,
@@ -199,6 +205,28 @@ async function getAuthUser(userID: number): Promise<AuthUser> {
 
 export async function invalidateUserCache(userID: number): Promise<void> {
   await userCache.del(userID);
+}
+
+const forceResetPasswordCache = TypedCache<number, number>(
+  (userID) => `auth:force-reset-password:${userID}`,
+);
+
+export async function isForceResetPassword(userID: number): Promise<boolean> {
+  const force = await forceResetPasswordCache.cached(userID, async () => {
+    const [row] = await db
+      .select({ force: schema.chiiUserFields.resetPasswordForce })
+      .from(schema.chiiUserFields)
+      .where(op.eq(schema.chiiUserFields.uid, userID))
+      .limit(1);
+
+    return row?.force ?? 0;
+  });
+
+  return (force ?? 0) !== 0;
+}
+
+export async function invalidateForceResetPasswordCache(userID: number): Promise<void> {
+  await forceResetPasswordCache.del(userID);
 }
 
 export async function byUserID(userID: number): Promise<IAuth> {

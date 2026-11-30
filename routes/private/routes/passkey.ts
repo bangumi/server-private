@@ -3,7 +3,7 @@ import httpCodes from 'http-status-codes';
 import t from 'typebox';
 
 import { db, op, schema } from '@app/drizzle';
-import { UserGroup } from '@app/lib/auth/index.ts';
+import { isForceResetPassword, UserGroup } from '@app/lib/auth/index.ts';
 import * as session from '@app/lib/auth/session.ts';
 import { CookieKey } from '@app/lib/auth/session.ts';
 import config from '@app/lib/config.ts';
@@ -263,6 +263,10 @@ export async function setup(app: App) {
       // Check account status
       const perms = await fetchUserPermission(user);
       if (user.groupid === UserGroup.Banned || isBanned(perms)) {
+        throw new PasskeyLoginFailedError();
+      }
+
+      if (await isForceResetPassword(user.id)) {
         throw new PasskeyLoginFailedError();
       }
 
