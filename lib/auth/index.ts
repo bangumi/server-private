@@ -115,7 +115,7 @@ interface CachedTokenAuth {
   expiredAt: number;
 }
 
-const tokenAuthCache = TypedCache<string, CachedTokenAuth>((token) => `auth:v5:token:${token}`);
+const tokenAuthCache = TypedCache<string, CachedTokenAuth>((token) => `auth:v6:token:${token}`);
 const userCache = TypedCache<number, AuthUser>((userID) => `auth:v3:user:${userID}`);
 
 export async function invalidateTokenCache(accessToken: string): Promise<void> {
