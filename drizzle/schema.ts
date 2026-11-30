@@ -136,7 +136,7 @@ export const chiiEpisodes = mysqlTable('chii_episodes', {
   rate: tinyint('ep_rate').notNull(),
   duration: varchar('ep_duration', { length: 80 }).notNull(),
   airdate: varchar('ep_airdate', { length: 80 }).notNull(),
-  online: mediumtext('ep_online').notNull(),
+  online: htmlEscapedString('mediumtext')('ep_online').notNull(),
   comment: mediumint('ep_comment').notNull(),
   resources: mediumint('ep_resources').notNull(),
   desc: mediumtext('ep_desc').notNull(),
@@ -160,7 +160,7 @@ export const chiiEpRevisions = mysqlTable('chii_ep_revisions', {
   epRevId: mediumint('ep_rev_id').autoincrement().notNull(),
   revSid: mediumint('rev_sid').notNull(),
   revEids: varchar('rev_eids', { length: 255 }).notNull(),
-  revEpInfobox: mediumtext('rev_ep_infobox').notNull(),
+  revEpInfobox: htmlEscapedString('mediumtext')('rev_ep_infobox').notNull(),
   revCreator: mediumint('rev_creator').notNull(),
   revVersion: tinyint('rev_version').default(0).notNull(),
   revDateline: int('rev_dateline').notNull(),
@@ -408,9 +408,9 @@ export const chiiPersons = mysqlTable('chii_persons', {
 export const chiiPersonAlias = mysqlTable('chii_person_alias', {
   prsnCat: mysqlEnum('prsn_cat', ['prsn', 'crt']).notNull(),
   prsnId: mediumint('prsn_id').notNull(),
-  aliasName: varchar('alias_name', { length: 255 }).notNull(),
+  aliasName: htmlEscapedString('varchar')('alias_name', { length: 255 }).notNull(),
   aliasType: tinyint('alias_type').notNull(),
-  aliasKey: varchar('alias_key', { length: 10 }).notNull(),
+  aliasKey: htmlEscapedString('varchar')('alias_key', { length: 10 }).notNull(),
 });
 
 export const chiiPersonCollects = mysqlTable('chii_person_collects', {
@@ -425,7 +425,7 @@ export const chiiPersonSubjects = mysqlTable('chii_person_cs_index', {
   personType: mysqlEnum('prsn_type', ['prsn', 'crt']).notNull(),
   personID: mediumint('prsn_id').notNull(),
   position: smallint('prsn_position').notNull(),
-  appearEps: mediumtext('prsn_appear_eps').notNull(),
+  appearEps: htmlEscapedString('mediumtext')('prsn_appear_eps').notNull(),
   subjectID: mediumint('subject_id').notNull(),
   subjectType: tinyint('subject_type_id').notNull(),
   summary: htmlEscapedString('mediumtext')('summary').notNull(),
@@ -549,10 +549,10 @@ export const chiiSubjectFields = mysqlTable('chii_subject_fields', {
 
 export const chiiSubjectAlias = mysqlTable('chii_subject_alias', {
   subjectId: int('subject_id').notNull(),
-  aliasName: varchar('alias_name', { length: 255 }).notNull(),
+  aliasName: htmlEscapedString('varchar')('alias_name', { length: 255 }).notNull(),
   subjectTypeId: tinyint('subject_type_id').default(0).notNull(),
   aliasType: tinyint('alias_type').default(0).notNull(),
-  aliasKey: varchar('alias_key', { length: 10 }).notNull(),
+  aliasKey: htmlEscapedString('varchar')('alias_key', { length: 10 }).notNull(),
 });
 
 export const chiiSubjectImgs = mysqlTable('chii_subject_imgs', {
