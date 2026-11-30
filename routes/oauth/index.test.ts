@@ -4,6 +4,7 @@ import * as cheerio from 'cheerio';
 import { describe, expect, test } from 'vitest';
 
 import { db, op, schema } from '@app/drizzle';
+import { EpochDefaultScope, ScopeDescription, scopeMessage } from '@app/lib/scope.ts';
 import { fetchUserX } from '@app/lib/user/utils.ts';
 import { userOauthRoutes } from '@app/routes/oauth/index.ts';
 import { createTestServer } from '@app/tests/utils.ts';
@@ -80,6 +81,107 @@ describe('oauth', () => {
   const clientID = 'bgmabcdefg';
   const redirectUri = 'bangumi://oauth/callback';
   const clientSecret = 'abcdefg';
+
+  const setClientScope = async (scope: string | null) => {
+    await db
+      .update(schema.chiiOauthClients)
+      .set({ scope })
+      .where(op.eq(schema.chiiOauthClients.clientID, clientID));
+  };
+
+  const authorizeAndExchangeToken = async (
+    app: Awaited<ReturnType<typeof createApp>>,
+    scopeColumn: string | null,
+  ): Promise<{ html: string; scope: string | undefined }> => {
+    await setClientScope(scopeColumn);
+
+    const authorizePage = await app.inject({
+      url: '/authorize',
+      headers: {
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-site': 'cross-site',
+      },
+      query: {
+        client_id: clientID,
+        response_type: 'code',
+        redirect_uri: redirectUri,
+        state: '233',
+        scope: 'write:wiki',
+      },
+    });
+    expect(authorizePage.statusCode).toBe(200);
+
+    const $ = cheerio.load(authorizePage.body);
+    const csrfToken = $('input[name="csrf_token"]').val() as string;
+
+    const authorized = await app.inject({
+      url: '/authorize',
+      method: 'post',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        cookie: `csrf-secret=${authorizePage.cookies.find((c) => c.name === 'csrf-secret')?.value}`,
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-site': 'same-origin',
+      },
+      payload: new URLSearchParams({
+        client_id: clientID,
+        csrf_token: csrfToken,
+        redirect_uri: redirectUri,
+        scope: 'write:wiki',
+      }).toString(),
+    });
+    expect(authorized.statusCode).toBe(302);
+
+    const code = new URL(authorized.headers.location!).searchParams.get('code')!;
+
+    const token = await app.inject({
+      url: '/access_token',
+      method: 'post',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      payload: new URLSearchParams({
+        grant_type: 'authorization_code',
+        code,
+        client_id: clientID,
+        client_secret: clientSecret,
+        redirect_uri: redirectUri,
+      }).toString(),
+    });
+    expect(token.statusCode).toBe(200);
+
+    return { html: authorizePage.body, scope: token.json<{ scope?: string }>().scope };
+  };
+
+  test.each([
+    {
+      name: 'legacy client',
+      column: null,
+      expected: Object.keys(EpochDefaultScope()),
+    },
+    {
+      name: 'explicit client scope',
+      column: '["read:collection","write:collection"]',
+      expected: ['read:collection', 'write:collection'],
+    },
+    {
+      name: 'empty client scope',
+      column: '[]',
+      expected: [],
+    },
+  ])('authorize uses $name', async ({ column, expected }) => {
+    const app = await createApp();
+    const { html, scope } = await authorizeAndExchangeToken(app, column);
+
+    expect(scope).toBe(expected.join(' '));
+    expect(html).not.toContain(ScopeDescription['write:wiki']);
+    expect(html).not.toContain('name="scope"');
+    for (const [, description] of scopeMessage(expected)) {
+      expect(html).toContain(description);
+    }
+
+    await app.close();
+  });
 
   test('should return 200', async () => {
     const app = await createApp();

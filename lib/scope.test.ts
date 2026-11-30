@@ -1,22 +1,35 @@
 import { describe, expect, test } from 'vitest';
 
-import { hasScope, parseScopeColumn, scopeColumnValue } from './scope.ts';
+import {
+  EpochDefaultScope,
+  hasScope,
+  LegacyDefaultScope,
+  parseClientScopeColumn,
+  parseScopeColumn,
+  scopeColumnValue,
+} from './scope.ts';
+
+const legacyTokenScopes = Object.keys(LegacyDefaultScope());
+const defaultClientScopes = Object.keys(EpochDefaultScope());
 
 describe('parse scope column', () => {
-  test('empty column is not restricted', () => {
-    expect(parseScopeColumn(null)).toBeNull();
-    expect(parseScopeColumn(undefined)).toBeNull();
-    expect(parseScopeColumn('')).toBeNull();
+  test('legacy column only grants collection and indices', () => {
+    for (const raw of [null, undefined, '', 'null']) {
+      expect(parseScopeColumn(raw)).toEqual(legacyTokenScopes);
+    }
   });
 
-  test('array column written by old version is not restricted', () => {
-    expect(parseScopeColumn('["write:collection"]')).toBeNull();
-    expect(parseScopeColumn('["read:collection","write:wiki"]')).toBeNull();
+  test('array column is an explicit scope list', () => {
+    expect(parseScopeColumn('["write:collection"]')).toEqual(['write:collection']);
+    expect(parseScopeColumn('["read:collection","write:wiki"]')).toEqual([
+      'read:collection',
+      'write:wiki',
+    ]);
   });
 
-  test('space separated column written by legacy site is not restricted', () => {
-    expect(parseScopeColumn('read:collection write:collection')).toBeNull();
-    expect(parseScopeColumn('write:wiki')).toBeNull();
+  test('space separated column written by legacy site grants nothing', () => {
+    expect(parseScopeColumn('read:collection write:collection')).toEqual([]);
+    expect(parseScopeColumn('write:wiki')).toEqual([]);
   });
 
   test('object column only grants enabled scopes', () => {
@@ -24,6 +37,13 @@ describe('parse scope column', () => {
       'write:collection',
     ]);
     expect(parseScopeColumn('{}')).toEqual([]);
+  });
+
+  test('unknown scopes are filtered out', () => {
+    expect(parseScopeColumn('["read:collection","unknown:scope"]')).toEqual(['read:collection']);
+    expect(parseScopeColumn('{"read:collection":true,"unknown:scope":true}')).toEqual([
+      'read:collection',
+    ]);
   });
 
   test('unparsable column grants nothing', () => {
@@ -34,12 +54,41 @@ describe('parse scope column', () => {
   });
 });
 
+describe('parse client scope column', () => {
+  test('legacy client gets the default scope set', () => {
+    for (const raw of [null, undefined, '', 'null']) {
+      expect(parseClientScopeColumn(raw)).toEqual(defaultClientScopes);
+    }
+  });
+
+  test('explicit client scopes are preserved', () => {
+    expect(parseClientScopeColumn('["read:collection","write:collection"]')).toEqual([
+      'read:collection',
+      'write:collection',
+    ]);
+  });
+
+  test('empty client scope stays empty', () => {
+    expect(parseClientScopeColumn('[]')).toEqual([]);
+  });
+
+  test('non-array client scope grants nothing', () => {
+    expect(parseClientScopeColumn('{"read:collection":true}')).toEqual([]);
+    expect(parseClientScopeColumn('read:collection')).toEqual([]);
+  });
+});
+
 describe('scope column value', () => {
   test('should be readable by parseScopeColumn', () => {
     const scopes = ['write:collection', 'write:wiki'];
 
     expect(scopeColumnValue(scopes)).toBe('{"write:collection":true,"write:wiki":true}');
     expect(parseScopeColumn(scopeColumnValue(scopes))).toEqual(scopes);
+  });
+
+  test('empty scope is stored as an empty object, not a legacy value', () => {
+    expect(scopeColumnValue([])).toBe('{}');
+    expect(parseScopeColumn(scopeColumnValue([]))).toEqual([]);
   });
 });
 

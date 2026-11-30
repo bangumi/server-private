@@ -44,6 +44,7 @@ export const ScopeDescription: Record<keyof IScope, string> = {
   'write:user': '修改账号设置',
 };
 
+/** PHP `AppCore::getDefaultOAuthScopes()`，用于没有记录 scope 的 legacy client */
 export const EpochDefaultScope: () => IScope = () => ({
   'read:collection': true,
   'write:collection': true,
@@ -58,38 +59,70 @@ export const EpochDefaultScope: () => IScope = () => ({
   'write:user': true,
 });
 
-/** `null` 表示该凭据不受 scope 限制，与旧站签发的 token 和站点自身登录保持一致 */
+/** PHP `AppCore::getLegacyOAuthScopes()`，用于没有记录 scope 的 legacy token */
+export const LegacyDefaultScope: () => IScope = () => ({
+  'read:collection': true,
+  'write:collection': true,
+  'read:indices': true,
+  'write:indices': true,
+});
+
+/** `null` 表示该凭据不受 scope 限制，仅用于个人令牌和站点自身登录； OAuth token 的 scope 总是显式数组。 */
 export type TokenScope = readonly string[] | null;
 
-/**
- * 解析 `chii_oauth_access_tokens.scope` / `chii_oauth_refresh_tokens.scope`。 列内容为空、旧站写入的空格分隔列表和
- * 本站旧版本写入的 JSON 数组都表示 legacy token，不受 scope 限制；无法解析的内容不授予任何 scope。
- */
-export function parseScopeColumn(raw: string | null | undefined): TokenScope {
-  if (!raw) {
-    return null;
-  }
+function isLegacyScopeColumn(
+  raw: string | null | undefined,
+): raw is null | undefined | '' | 'null' {
+  return raw === null || raw === undefined || raw === '' || raw === 'null';
+}
 
+function parseExplicitScopeColumn(raw: string, allowObject: boolean): string[] {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    // 旧站（PHP）用空格分隔的 scope 列表，同样按不受限制处理，避免已签发的 token 被拒绝
-    return /^[a-z]+:[a-z]+(?: [a-z]+:[a-z]+)*$/i.test(raw) ? null : [];
-  }
-
-  if (Array.isArray(parsed)) {
-    // 数组是本站旧版本写入的格式，同样按不受限制处理，避免影响已签发的 token
-    return null;
-  }
-
-  if (typeof parsed !== 'object' || parsed === null) {
     return [];
   }
 
-  return Object.entries(parsed as Record<string, unknown>)
-    .filter(([, enabled]) => enabled === true)
-    .map(([name]) => name);
+  let names: unknown[];
+  if (Array.isArray(parsed)) {
+    names = parsed;
+  } else if (allowObject && typeof parsed === 'object' && parsed !== null) {
+    names = Object.entries(parsed)
+      .filter(([, enabled]) => enabled === true)
+      .map(([name]) => name);
+  } else {
+    return [];
+  }
+
+  return names.filter(
+    (name): name is string => typeof name === 'string' && name in Scope.properties,
+  );
+}
+
+/**
+ * 解析 `chii_oauth_clients.scope`，与 PHP `AppCore::getClientOAuthScopes` 保持一致。 legacy client 使用默认
+ * scope 集合；只有 JSON 数组按显式列表解析，未知 scope 被过滤。
+ */
+export function parseClientScopeColumn(raw: string | null | undefined): string[] {
+  if (isLegacyScopeColumn(raw)) {
+    return Object.keys(EpochDefaultScope());
+  }
+
+  return parseExplicitScopeColumn(raw, false);
+}
+
+/**
+ * 解析 `chii_oauth_access_tokens.scope` / `chii_oauth_refresh_tokens.scope`，与 PHP
+ * `AppCore::parseStoredOAuthScopes` / `OAuthScopeStorage` 保持一致。 legacy token 只授予
+ * collection/indices； JSON 数组按显式列表解析；JSON 对象只取值为 `true` 的 scope；其余内容不授予任何 scope。
+ */
+export function parseScopeColumn(raw: string | null | undefined): string[] {
+  if (isLegacyScopeColumn(raw)) {
+    return Object.keys(LegacyDefaultScope());
+  }
+
+  return parseExplicitScopeColumn(raw, true);
 }
 
 /** 写入 scope 列的格式，与 bangumi/server 的 `parseTokenScope` 保持一致 */

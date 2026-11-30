@@ -15,10 +15,8 @@ import config, { developing, redisOauthPrefix } from '@app/lib/config.ts';
 import { BadRequestError } from '@app/lib/error.ts';
 import redis from '@app/lib/redis.ts';
 import {
-  EpochDefaultScope,
-  type IScope,
+  parseClientScopeColumn,
   parseScopeColumn,
-  Scope,
   scopeColumnValue,
   scopeMessage,
 } from '@app/lib/scope.ts';
@@ -162,23 +160,6 @@ class CSRF {
   }
 }
 
-function parseScope(scope: string): Required<keyof IScope>[] {
-  if (!scope) {
-    return Object.keys(EpochDefaultScope()) as (keyof IScope)[];
-  }
-
-  return scope
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .map((s) => {
-      if (!(s in Scope.properties)) {
-        throw new Error(`invalid scope: ${JSON.stringify(s)}`);
-      }
-      return s;
-    }) as (keyof IScope)[];
-}
-
 interface ReqInfo {
   userID: string;
   scope: string[];
@@ -224,7 +205,7 @@ export async function userOauthRoutes(app: App) {
           redirect_uri: t.Optional(t.String()),
           scope: t.String({
             default: '',
-            description: "only works with new oauth authorization, won't work in refresh request",
+            description: "ignored; the client's configured scope is used",
           }),
           state: t.Optional(t.String()),
         }),
@@ -282,7 +263,7 @@ export async function userOauthRoutes(app: App) {
         });
       }
 
-      const scope = parseScope(req.query.scope);
+      const scope = parseClientScopeColumn(client.scope);
 
       const csrfToken = await csrf.newToken(req, reply);
 
@@ -293,7 +274,6 @@ export async function userOauthRoutes(app: App) {
         client,
         creator,
         state: req.query.state,
-        scope: req.query.scope,
         scopes: scopeMessage(scope),
       });
     },
@@ -309,7 +289,10 @@ export async function userOauthRoutes(app: App) {
           csrf_token: t.String(),
           client_id: t.String(),
           redirect_uri: t.String(),
-          scope: t.String({ default: '' }),
+          scope: t.String({
+            default: '',
+            description: "ignored; the client's configured scope is used",
+          }),
           state: t.Optional(t.String({})),
         }),
       },
@@ -332,7 +315,7 @@ export async function userOauthRoutes(app: App) {
         throw new AppNonexistenceError();
       }
 
-      const scope = parseScope(req.body.scope);
+      const scope = parseClientScopeColumn(client.scope);
 
       if (client.redirectUri !== req.body.redirect_uri) {
         throw new RedirectUriMismatchError();
@@ -561,6 +544,6 @@ async function tokenFromRefresh(req: {
     token_type: 'Bearer',
     refresh_token: refreshToken,
     user_id: userID,
-    ...(scope !== null && { scope: scope.join(' ') }),
+    scope: scope.join(' '),
   };
 }
