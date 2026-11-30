@@ -29,6 +29,7 @@ import * as res from '@app/lib/types/res.ts';
 import { fetchFriends } from '@app/lib/user/utils.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
 import {
+  requireEmailVerified,
   requireLogin,
   requireScope,
   requireTurnstileToken,
@@ -774,6 +775,7 @@ export async function setup(app: App) {
       preHandler: [
         requireLogin('create subject comment'),
         requireScope('write:topic'),
+        requireEmailVerified('modify collection'),
         requireTurnstileToken(),
       ],
     },

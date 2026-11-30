@@ -30,7 +30,7 @@ import * as req from '@app/lib/types/req.ts';
 import * as res from '@app/lib/types/res.ts';
 import { fetchFriends } from '@app/lib/user/utils.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
-import { requireLogin, requireScope } from '@app/routes/hooks/pre-handler.ts';
+import { requireEmailVerified, requireLogin, requireScope } from '@app/routes/hooks/pre-handler.ts';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 
@@ -241,7 +241,11 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('update subject progress'), requireScope('write:collection')],
+      preHandler: [
+        requireLogin('update subject progress'),
+        requireScope('write:collection'),
+        requireEmailVerified('modify collection'),
+      ],
     },
     async ({ ip, auth, params: { subjectID }, body: { epStatus, volStatus } }) => {
       const subject = await fetcher.fetchSubjectByID(subjectID, auth.allowNsfw);
@@ -363,7 +367,11 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('update subject collection'), requireScope('write:collection')],
+      preHandler: [
+        requireLogin('update subject collection'),
+        requireScope('write:collection'),
+        requireEmailVerified('modify collection'),
+      ],
     },
     async ({
       ip,
@@ -576,7 +584,11 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('update episode progress'), requireScope('write:collection')],
+      preHandler: [
+        requireLogin('update episode progress'),
+        requireScope('write:collection'),
+        requireEmailVerified('modify collection'),
+      ],
     },
     async ({ auth, params: { episodeID }, body: { type, batch } }) => {
       const episode = await fetcher.fetchEpisodeByID(episodeID);
@@ -792,7 +804,11 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('add character collection'), requireScope('write:collection')],
+      preHandler: [
+        requireLogin('add character collection'),
+        requireScope('write:collection'),
+        requireEmailVerified('modify collection'),
+      ],
     },
     async ({ auth, params: { characterID } }) => {
       const character = await fetcher.fetchSlimCharacterByID(characterID);
@@ -865,7 +881,11 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('remove character collection'), requireScope('write:collection')],
+      preHandler: [
+        requireLogin('remove character collection'),
+        requireScope('write:collection'),
+        requireEmailVerified('modify collection'),
+      ],
     },
     async ({ auth, params: { characterID } }) => {
       const character = await fetcher.fetchSlimCharacterByID(characterID);
@@ -986,7 +1006,11 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('add person collection'), requireScope('write:collection')],
+      preHandler: [
+        requireLogin('add person collection'),
+        requireScope('write:collection'),
+        requireEmailVerified('modify collection'),
+      ],
     },
     async ({ auth, params: { personID } }) => {
       const person = await fetcher.fetchSlimPersonByID(personID);
@@ -1059,7 +1083,11 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('delete person collection'), requireScope('write:collection')],
+      preHandler: [
+        requireLogin('delete person collection'),
+        requireScope('write:collection'),
+        requireEmailVerified('modify collection'),
+      ],
     },
     async ({ auth, params: { personID } }) => {
       const person = await fetcher.fetchSlimPersonByID(personID);
@@ -1177,7 +1205,11 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('add index collection'), requireScope('write:collection')],
+      preHandler: [
+        requireLogin('add index collection'),
+        requireScope('write:collection'),
+        requireEmailVerified('modify collection'),
+      ],
     },
     async ({ auth, params: { indexID } }) => {
       const index = await fetcher.fetchSlimIndexByID(indexID);
@@ -1237,7 +1269,11 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('delete index collection'), requireScope('write:collection')],
+      preHandler: [
+        requireLogin('delete index collection'),
+        requireScope('write:collection'),
+        requireEmailVerified('modify collection'),
+      ],
     },
     async ({ auth, params: { indexID } }) => {
       const index = await fetcher.fetchSlimIndexByID(indexID);

@@ -50,6 +50,12 @@ export const ResetPasswordRequiredError = createError<[]>(
   403,
 );
 
+export const EmailNotVerifiedError = createError<[string]>(
+  'EMAIL_NOT_VERIFIED',
+  'you need to verify your email before %s',
+  403,
+);
+
 export const UserGroup = Object.freeze({
   Unknown: 0,
   Admin: 1,
@@ -231,6 +237,24 @@ export async function invalidateForceResetPasswordCache(userID: number): Promise
 
 export async function byUserID(userID: number): Promise<IAuth> {
   return await userToAuth(await getAuthUser(userID));
+}
+
+export async function isEmailVerified(userID: number): Promise<boolean> {
+  const [row] = await db
+    .select({
+      emailVerified: schema.chiiUserFields.emailVerified,
+      emailVerifyDateline: schema.chiiUserFields.emailVerifyDateline,
+    })
+    .from(schema.chiiUserFields)
+    .where(op.eq(schema.chiiUserFields.uid, userID))
+    .limit(1);
+
+  if (!row) {
+    return false;
+  }
+
+  // legacy rule: an empty verify dateline means the account predates email verification
+  return row.emailVerified !== 0 || row.emailVerifyDateline === 0;
 }
 
 export function emptyAuth(): IAuth {

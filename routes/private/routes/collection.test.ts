@@ -117,6 +117,42 @@ describe('subject collection', () => {
     expect(subjectFields?.rate10).toBe(169);
   });
 
+  test('should reject collection from user with unverified email', async () => {
+    await db
+      .update(schema.chiiUserFields)
+      .set({ emailVerified: 0, emailVerifyDateline: 1700000000 })
+      .where(op.eq(schema.chiiUserFields.uid, 382951));
+
+    try {
+      const app = createTestServer({
+        auth: {
+          ...emptyAuth(),
+          login: true,
+          userID: 382951,
+        },
+      });
+      await app.register(setup);
+      const res = await app.inject({
+        method: 'put',
+        url: '/collections/subjects/12',
+        body: {
+          type: CollectionType.Doing,
+          rate: 10,
+          comment: 'test',
+          private: false,
+          progress: true,
+        },
+      });
+      expect(res.statusCode).toBe(403);
+      expect(res.json()).toMatchObject({ code: 'EMAIL_NOT_VERIFIED' });
+    } finally {
+      await db
+        .update(schema.chiiUserFields)
+        .set({ emailVerified: 0, emailVerifyDateline: 0 })
+        .where(op.eq(schema.chiiUserFields.uid, 382951));
+    }
+  });
+
   test('should reject reading collections without read:collection scope', async () => {
     const app = createTestServer({
       auth: {
