@@ -25,7 +25,7 @@ import {
   parseBlocklist,
 } from '@app/lib/user/utils.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit/index.ts';
-import { requireLogin, requireScope } from '@app/routes/hooks/pre-handler.ts';
+import { requireLogin } from '@app/routes/hooks/pre-handler.ts';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 
@@ -100,7 +100,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('add friend'), requireScope('write:relationship')],
+      preHandler: [requireLogin('add friend')],
     },
     async ({ auth, params: { username } }) => {
       const authUser = await fetcher.fetchSlimUserByID(auth.userID);
@@ -219,7 +219,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('remove friend'), requireScope('write:relationship')],
+      preHandler: [requireLogin('remove friend')],
     },
     async ({ auth, params: { username } }) => {
       const user = await fetcher.fetchSlimUserByUsername(username);
@@ -332,7 +332,7 @@ export async function setup(app: App) {
           }),
         },
       },
-      preHandler: [requireLogin('get blocklist'), requireScope('read:relationship')],
+      preHandler: [requireLogin('get blocklist')],
     },
     async ({ auth }) => {
       const [field] = await db
@@ -370,7 +370,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('add user to blocklist'), requireScope('write:relationship')],
+      preHandler: [requireLogin('add user to blocklist')],
     },
     async ({ auth, params: { username } }) => {
       const user = await fetcher.fetchSlimUserByUsername(username);
@@ -419,7 +419,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('remove user from blocklist'), requireScope('write:relationship')],
+      preHandler: [requireLogin('remove user from blocklist')],
     },
     async ({ auth, params: { username } }) => {
       const user = await fetcher.fetchSlimUserByUsername(username);

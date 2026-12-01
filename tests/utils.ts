@@ -11,6 +11,7 @@ import type { IAuth } from '@app/lib/auth/index.ts';
 import { emptyAuth } from '@app/lib/auth/index.ts';
 import { production, projectRoot } from '@app/lib/config';
 import { defaultSchemaErrorFormatter } from '@app/lib/server.ts';
+import { addScopeHooks } from '@app/routes/hooks/pre-handler.ts';
 import { addSchemas } from '@app/routes/schemas';
 import type { App } from '@app/routes/type.ts';
 
@@ -51,6 +52,7 @@ export function createTestServer({
     production,
   });
 
+  addScopeHooks(app);
   addSchemas(app);
   return app;
 }

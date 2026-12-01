@@ -28,11 +28,7 @@ import * as req from '@app/lib/types/req.ts';
 import * as res from '@app/lib/types/res.ts';
 import { fetchFriends } from '@app/lib/user/utils.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
-import {
-  requireLogin,
-  requireScope,
-  requireTurnstileToken,
-} from '@app/routes/hooks/pre-handler.ts';
+import { requireLogin, requireTurnstileToken } from '@app/routes/hooks/pre-handler.ts';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 
@@ -771,11 +767,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [
-        requireLogin('create subject comment'),
-        requireScope('write:topic'),
-        requireTurnstileToken(),
-      ],
+      preHandler: [requireLogin('create subject comment'), requireTurnstileToken()],
     },
     async ({ auth, ip, body, params: { subjectID } }) => {
       const subject = await fetcher.fetchSlimSubjectByID(subjectID, auth.allowNsfw);
@@ -946,7 +938,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('edit a subject comment'), requireScope('write:topic')],
+      preHandler: [requireLogin('edit a subject comment')],
     },
     async ({ auth, ip, body: { comment }, params: { commentID } }) => {
       const [current] = await db
@@ -1018,7 +1010,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('delete a subject comment'), requireScope('write:topic')],
+      preHandler: [requireLogin('delete a subject comment')],
     },
     async ({ auth, params: { commentID } }) => {
       const [current] = await db
@@ -1068,7 +1060,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('liking a subject comment'), requireScope('write:topic')],
+      preHandler: [requireLogin('liking a subject comment')],
     },
     async ({ auth, params: { commentID }, body: { value } }) => {
       const [comment] = await db
@@ -1108,7 +1100,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('liking a subject comment'), requireScope('write:topic')],
+      preHandler: [requireLogin('liking a subject comment')],
     },
     async ({ auth, params: { commentID } }) => {
       await Reaction.delete({
@@ -1366,7 +1358,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('liking a subject collect'), requireScope('write:collection')],
+      preHandler: [requireLogin('liking a subject collect')],
     },
     async ({ auth, params: { collectID }, body: { value } }) => {
       const [interest] = await db
@@ -1406,7 +1398,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('liking a subject collect'), requireScope('write:collection')],
+      preHandler: [requireLogin('liking a subject collect')],
     },
     async ({ auth, params: { collectID } }) => {
       await Reaction.delete({
@@ -1570,11 +1562,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [
-        requireLogin('creating a topic'),
-        requireScope('write:topic'),
-        requireTurnstileToken(),
-      ],
+      preHandler: [requireLogin('creating a topic'), requireTurnstileToken()],
     },
     async ({ auth, body: { title, content }, params: { subjectID } }) => {
       if (auth.permission.ban_post) {
@@ -1695,7 +1683,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('updating a topic'), requireScope('write:topic')],
+      preHandler: [requireLogin('updating a topic')],
     },
     async ({ auth, body: { title, content }, params: { topicID } }) => {
       if (auth.permission.ban_post) {
@@ -1823,7 +1811,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('liking a subject post'), requireScope('write:topic')],
+      preHandler: [requireLogin('liking a subject post')],
     },
     async ({ auth, params: { postID }, body: { value } }) => {
       await subjectPostService.like(auth, postID, value);
@@ -1849,7 +1837,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('liking a subject post'), requireScope('write:topic')],
+      preHandler: [requireLogin('liking a subject post')],
     },
     async ({ auth, params: { postID } }) => {
       await subjectPostService.unlike(auth, postID);
@@ -1876,7 +1864,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('editing a post'), requireScope('write:topic')],
+      preHandler: [requireLogin('editing a post')],
     },
     async ({ auth, body: { content }, params: { postID } }) => {
       await subjectPostService.update(auth, postID, content);
@@ -1902,7 +1890,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('deleting a post'), requireScope('write:topic')],
+      preHandler: [requireLogin('deleting a post')],
     },
     async ({ auth, params: { postID } }) => {
       await subjectPostService.delete(auth, postID);
@@ -1930,11 +1918,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [
-        requireLogin('creating a reply'),
-        requireScope('write:topic'),
-        requireTurnstileToken(),
-      ],
+      preHandler: [requireLogin('creating a reply'), requireTurnstileToken()],
     },
     async ({ auth, params: { topicID }, body: { content, replyTo = 0 } }) => {
       const [topic] = await db

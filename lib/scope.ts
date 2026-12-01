@@ -1,48 +1,32 @@
 import * as lo from 'lodash-es';
-import t, { type Static } from 'typebox';
 
-export type IScope = Static<typeof Scope>;
-export const Scope = t.Object({
-  'read:collection': t.Optional(t.Boolean({ default: false })),
-  'write:collection': t.Optional(t.Boolean({ default: false })),
-
-  'read:indices': t.Optional(t.Boolean({ default: false })),
-  'write:indices': t.Optional(t.Boolean({ default: false })),
-
-  // above is default scope permission, to not break existing API
-
-  'read:topic': t.Optional(t.Boolean({ default: false })),
-  'write:topic': t.Optional(t.Boolean({ default: false })),
-
-  'read:wiki': t.Optional(t.Boolean({ default: false })),
-  'write:wiki': t.Optional(t.Boolean({ default: false })),
-
-  'read:relationship': t.Optional(t.Boolean({ default: false })),
-  'write:relationship': t.Optional(t.Boolean({ default: false })),
-
-  'read:notify': t.Optional(t.Boolean({ default: false })),
-  'write:notify': t.Optional(t.Boolean({ default: false })),
-
-  'read:user': t.Optional(t.Boolean({ default: false })),
-  'write:user': t.Optional(t.Boolean({ default: false })),
-});
-
-export const ScopeDescription: Record<keyof IScope, string> = {
+const ScopeDescriptions = {
+  // collection/indices 是旧站默认 scope，保留默认权限以避免破坏既有 API
   'read:collection': '获取用户收藏',
   'write:collection': '修改用户收藏',
   'read:indices': '读取目录',
   'write:indices': '修改目录',
+
   'read:topic': '获取讨论',
   'write:topic': '发帖/回帖',
+
   'read:wiki': '获取维基数据',
   'write:wiki': '进行维基编辑',
+
   'read:relationship': '获取黑名单',
   'write:relationship': '关注/取关、拉黑/移出黑名单',
+
   'read:notify': '获取通知',
   'write:notify': '标记通知为已读',
+
   'read:user': '获取账号设置',
   'write:user': '修改账号设置',
-};
+} as const;
+
+export type ScopeName = keyof typeof ScopeDescriptions;
+export type IScope = Partial<Record<ScopeName, boolean>>;
+
+export const ScopeDescription: Record<ScopeName, string> = ScopeDescriptions;
 
 /** PHP `AppCore::getDefaultOAuthScopes()`，用于没有记录 scope 的 legacy client */
 export const EpochDefaultScope: () => IScope = () => ({
@@ -96,7 +80,7 @@ function parseExplicitScopeColumn(raw: string, allowObject: boolean): string[] {
   }
 
   return names.filter(
-    (name): name is string => typeof name === 'string' && name in Scope.properties,
+    (name): name is string => typeof name === 'string' && Object.hasOwn(ScopeDescriptions, name),
   );
 }
 
@@ -146,9 +130,9 @@ export function scopeMessage(s: string[]) {
 
   for (const [scope, info] of Object.entries(perm)) {
     if (info.write) {
-      messages.push(['write', ScopeDescription[('write:' + scope) as keyof IScope]]);
+      messages.push(['write', ScopeDescription[('write:' + scope) as ScopeName]]);
     } else {
-      messages.push(['read', ScopeDescription[('read:' + scope) as keyof IScope]]);
+      messages.push(['read', ScopeDescription[('read:' + scope) as ScopeName]]);
     }
   }
 

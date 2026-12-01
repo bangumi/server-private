@@ -30,11 +30,7 @@ import * as req from '@app/lib/types/req.ts';
 import * as res from '@app/lib/types/res.ts';
 import { fetchJoinedGroups } from '@app/lib/user/utils';
 import { LimitAction } from '@app/lib/utils/rate-limit';
-import {
-  requireLogin,
-  requireScope,
-  requireTurnstileToken,
-} from '@app/routes/hooks/pre-handler.ts';
+import { requireLogin, requireTurnstileToken } from '@app/routes/hooks/pre-handler.ts';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 
@@ -463,11 +459,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [
-        requireLogin('creating a topic'),
-        requireScope('write:topic'),
-        requireTurnstileToken(),
-      ],
+      preHandler: [requireLogin('creating a topic'), requireTurnstileToken()],
     },
     async ({ auth, body: { title, content }, params: { groupName } }) => {
       if (auth.permission.ban_post) {
@@ -591,7 +583,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('edit a topic'), requireScope('write:topic')],
+      preHandler: [requireLogin('edit a topic')],
     },
     async ({ auth, body: { title, content }, params: { topicID } }) => {
       if (auth.permission.ban_post) {
@@ -718,7 +710,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('liking a group post'), requireScope('write:topic')],
+      preHandler: [requireLogin('liking a group post')],
     },
     async ({ auth, params: { postID }, body: { value } }) => {
       await groupPostService.like(auth, postID, value);
@@ -744,7 +736,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('liking a group post'), requireScope('write:topic')],
+      preHandler: [requireLogin('liking a group post')],
     },
     async ({ auth, params: { postID } }) => {
       await groupPostService.unlike(auth, postID);
@@ -771,7 +763,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('edit a post'), requireScope('write:topic')],
+      preHandler: [requireLogin('edit a post')],
     },
     async ({ auth, body: { content }, params: { postID } }) => {
       await groupPostService.update(auth, postID, content);
@@ -797,7 +789,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('delete a post'), requireScope('write:topic')],
+      preHandler: [requireLogin('delete a post')],
     },
     async ({ auth, params: { postID } }) => {
       await groupPostService.delete(auth, postID);
@@ -825,11 +817,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [
-        requireLogin('creating a reply'),
-        requireScope('write:topic'),
-        requireTurnstileToken(),
-      ],
+      preHandler: [requireLogin('creating a reply'), requireTurnstileToken()],
     },
     async ({ auth, params: { topicID }, body: { content, replyTo = 0 } }) => {
       const [topic] = await db

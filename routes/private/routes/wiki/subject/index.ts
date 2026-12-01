@@ -28,7 +28,7 @@ import { validateDate } from '@app/lib/utils/date.ts';
 import { parseConvertedValue, validateDuration } from '@app/lib/utils/index.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
 import { matchExpected } from '@app/lib/wiki';
-import { requireLogin, requireScope } from '@app/routes/hooks/pre-handler.ts';
+import { requireLogin } from '@app/routes/hooks/pre-handler.ts';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 import { getSubjectPlatforms } from '@app/vendor/index.ts';
@@ -332,7 +332,6 @@ export async function setup(app: App) {
           401: res.Ref(res.Error, {}),
         },
       },
-      preHandler: [requireScope('write:wiki')],
     },
     async ({ auth, body }) => {
       if (!auth.permission.subject_edit) {
@@ -505,7 +504,7 @@ export async function setup(app: App) {
           }),
         },
       },
-      preHandler: [requireLogin('editing a subject info'), requireScope('write:wiki')],
+      preHandler: [requireLogin('editing a subject info')],
     },
     async ({
       auth,
@@ -602,7 +601,7 @@ export async function setup(app: App) {
           }),
         },
       },
-      preHandler: [requireLogin('editing a subject info'), requireScope('write:wiki')],
+      preHandler: [requireLogin('editing a subject info')],
     },
     async ({
       auth,
@@ -726,7 +725,7 @@ export async function setup(app: App) {
           }),
         },
       },
-      preHandler: [requireLogin('creating episodes'), requireScope('write:wiki')],
+      preHandler: [requireLogin('creating episodes')],
     },
     async ({
       auth,
@@ -829,7 +828,7 @@ export async function setup(app: App) {
           }),
         },
       },
-      preHandler: [requireLogin('editing episodes'), requireScope('write:wiki')],
+      preHandler: [requireLogin('editing episodes')],
     },
     async ({
       auth,

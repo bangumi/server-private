@@ -30,7 +30,7 @@ import * as req from '@app/lib/types/req.ts';
 import * as res from '@app/lib/types/res.ts';
 import { fetchFriends } from '@app/lib/user/utils.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
-import { requireLogin, requireScope } from '@app/routes/hooks/pre-handler.ts';
+import { requireLogin } from '@app/routes/hooks/pre-handler.ts';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 
@@ -71,10 +71,7 @@ export async function setup(app: App) {
           200: res.Paged(res.Ref(FriendSubjectCollectionActivity)),
         },
       },
-      preHandler: [
-        requireLogin('get friends subject collections'),
-        requireScope('read:collection'),
-      ],
+      preHandler: [requireLogin('get friends subject collections')],
     },
     async ({ auth, query: { subjectType, limit = 10, offset = 0 } }) => {
       const friendIDs = await fetchFriends(auth.userID);
@@ -161,7 +158,7 @@ export async function setup(app: App) {
           200: res.Paged(res.Ref(res.Subject)),
         },
       },
-      preHandler: [requireLogin('get my subject collections'), requireScope('read:collection')],
+      preHandler: [requireLogin('get my subject collections')],
     },
     async ({ auth, query: { subjectType, type, since, limit = 20, offset = 0 } }) => {
       const conditions = op.and(
@@ -241,7 +238,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('update subject progress'), requireScope('write:collection')],
+      preHandler: [requireLogin('update subject progress')],
     },
     async ({ ip, auth, params: { subjectID }, body: { epStatus, volStatus } }) => {
       const subject = await fetcher.fetchSubjectByID(subjectID, auth.allowNsfw);
@@ -363,7 +360,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('update subject collection'), requireScope('write:collection')],
+      preHandler: [requireLogin('update subject collection')],
     },
     async ({
       ip,
@@ -576,7 +573,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('update episode progress'), requireScope('write:collection')],
+      preHandler: [requireLogin('update episode progress')],
     },
     async ({ auth, params: { episodeID }, body: { type, batch } }) => {
       const episode = await fetcher.fetchEpisodeByID(episodeID);
@@ -727,7 +724,7 @@ export async function setup(app: App) {
           200: res.Paged(res.Ref(res.Character)),
         },
       },
-      preHandler: [requireLogin('get my character collections'), requireScope('read:collection')],
+      preHandler: [requireLogin('get my character collections')],
     },
     async ({ auth, query: { limit = 20, offset = 0 } }) => {
       const conditions = op.and(
@@ -792,7 +789,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('add character collection'), requireScope('write:collection')],
+      preHandler: [requireLogin('add character collection')],
     },
     async ({ auth, params: { characterID } }) => {
       const character = await fetcher.fetchSlimCharacterByID(characterID);
@@ -865,7 +862,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('remove character collection'), requireScope('write:collection')],
+      preHandler: [requireLogin('remove character collection')],
     },
     async ({ auth, params: { characterID } }) => {
       const character = await fetcher.fetchSlimCharacterByID(characterID);
@@ -927,7 +924,7 @@ export async function setup(app: App) {
           200: res.Paged(res.Ref(res.Person)),
         },
       },
-      preHandler: [requireLogin('get my person collections'), requireScope('read:collection')],
+      preHandler: [requireLogin('get my person collections')],
     },
     async ({ auth, query: { limit = 20, offset = 0 } }) => {
       const conditions = op.and(
@@ -986,7 +983,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('add person collection'), requireScope('write:collection')],
+      preHandler: [requireLogin('add person collection')],
     },
     async ({ auth, params: { personID } }) => {
       const person = await fetcher.fetchSlimPersonByID(personID);
@@ -1059,7 +1056,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('delete person collection'), requireScope('write:collection')],
+      preHandler: [requireLogin('delete person collection')],
     },
     async ({ auth, params: { personID } }) => {
       const person = await fetcher.fetchSlimPersonByID(personID);
@@ -1121,7 +1118,7 @@ export async function setup(app: App) {
           200: res.Paged(res.Ref(res.Index)),
         },
       },
-      preHandler: [requireLogin('get my index collections'), requireScope('read:collection')],
+      preHandler: [requireLogin('get my index collections')],
     },
     async ({ auth, query: { limit = 20, offset = 0 } }) => {
       const conditions = op.and(
@@ -1177,7 +1174,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('add index collection'), requireScope('write:collection')],
+      preHandler: [requireLogin('add index collection')],
     },
     async ({ auth, params: { indexID } }) => {
       const index = await fetcher.fetchSlimIndexByID(indexID);
@@ -1237,7 +1234,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('delete index collection'), requireScope('write:collection')],
+      preHandler: [requireLogin('delete index collection')],
     },
     async ({ auth, params: { indexID } }) => {
       const index = await fetcher.fetchSlimIndexByID(indexID);

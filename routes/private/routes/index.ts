@@ -17,11 +17,7 @@ import * as req from '@app/lib/types/req.ts';
 import * as res from '@app/lib/types/res.ts';
 import { formatErrors } from '@app/lib/types/res.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
-import {
-  requireLogin,
-  requireScope,
-  requireTurnstileToken,
-} from '@app/routes/hooks/pre-handler.ts';
+import { requireLogin, requireTurnstileToken } from '@app/routes/hooks/pre-handler.ts';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 
@@ -46,7 +42,7 @@ export async function setup(app: App) {
           }),
         },
       },
-      preHandler: [requireLogin('create index'), requireScope('write:indices')],
+      preHandler: [requireLogin('create index')],
     },
     async ({ auth, body }) => {
       await rateLimit(LimitAction.IndexEdit, auth.userID);
@@ -209,7 +205,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('update index'), requireScope('write:indices')],
+      preHandler: [requireLogin('update index')],
     },
     async ({ auth, params: { indexID }, body }) => {
       const index = await fetcher.fetchSlimIndexByID(indexID);
@@ -258,7 +254,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('delete index'), requireScope('write:indices')],
+      preHandler: [requireLogin('delete index')],
     },
     async ({ auth, params: { indexID } }) => {
       const index = await fetcher.fetchSlimIndexByID(indexID);
@@ -478,7 +474,7 @@ export async function setup(app: App) {
           }),
         },
       },
-      preHandler: [requireLogin('add index related content'), requireScope('write:indices')],
+      preHandler: [requireLogin('add index related content')],
     },
     async ({ auth, params: { indexID }, body }) => {
       const index = await fetcher.fetchSlimIndexByID(indexID);
@@ -576,7 +572,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('update index related content'), requireScope('write:indices')],
+      preHandler: [requireLogin('update index related content')],
     },
     async ({ auth, params: { indexID, id }, body }) => {
       const index = await fetcher.fetchSlimIndexByID(indexID);
@@ -636,7 +632,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('delete index related content'), requireScope('write:indices')],
+      preHandler: [requireLogin('delete index related content')],
     },
     async ({ auth, params: { indexID, id } }) => {
       const index = await fetcher.fetchSlimIndexByID(indexID);
@@ -731,11 +727,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [
-        requireLogin('creating a comment'),
-        requireScope('write:topic'),
-        requireTurnstileToken(),
-      ],
+      preHandler: [requireLogin('creating a comment'), requireTurnstileToken()],
     },
     async ({ auth, body: { content, replyTo = 0 }, params: { indexID } }) => {
       const index = await fetcher.fetchSlimIndexByID(indexID);
@@ -770,7 +762,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('edit a comment'), requireScope('write:topic')],
+      preHandler: [requireLogin('edit a comment')],
     },
     async ({ auth, body: { content }, params: { commentID } }) => {
       return await comment.update(auth, commentID, content);
@@ -795,7 +787,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('delete a comment'), requireScope('write:topic')],
+      preHandler: [requireLogin('delete a comment')],
     },
     async ({ auth, params: { commentID } }) => {
       return await comment.delete(auth, commentID);

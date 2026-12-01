@@ -14,7 +14,7 @@ import * as fetcher from '@app/lib/types/fetcher.ts';
 import * as req from '@app/lib/types/req.ts';
 import * as res from '@app/lib/types/res.ts';
 import { formatErrors } from '@app/lib/types/res.ts';
-import { requireLogin, requireScope, requireTurnstileToken } from '@app/routes/hooks/pre-handler';
+import { requireLogin, requireTurnstileToken } from '@app/routes/hooks/pre-handler';
 import type { App } from '@app/routes/type.ts';
 
 function toCharacterSubject(
@@ -549,11 +549,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [
-        requireLogin('creating a comment'),
-        requireScope('write:topic'),
-        requireTurnstileToken(),
-      ],
+      preHandler: [requireLogin('creating a comment'), requireTurnstileToken()],
     },
     async ({ auth, body: { content, replyTo = 0 }, params: { characterID } }) => {
       return await comment.create(auth, characterID, content, replyTo);
@@ -584,11 +580,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [
-        requireLogin('creating a comment'),
-        requireScope('write:topic'),
-        requireTurnstileToken(),
-      ],
+      preHandler: [requireLogin('creating a comment'), requireTurnstileToken()],
     },
     async ({ auth, body: { content, replyTo = 0 }, params: { characterID, photoID } }) => {
       await requireCharacter(characterID, auth.allowNsfw);
@@ -616,7 +608,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('edit a comment'), requireScope('write:topic')],
+      preHandler: [requireLogin('edit a comment')],
     },
     async ({ auth, body: { content }, params: { commentID } }) => {
       return await comment.update(auth, commentID, content);
@@ -641,7 +633,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('delete a comment'), requireScope('write:topic')],
+      preHandler: [requireLogin('delete a comment')],
     },
     async ({ auth, params: { commentID } }) => {
       return await comment.delete(auth, commentID);

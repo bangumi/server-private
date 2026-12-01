@@ -8,6 +8,7 @@ import mercurius from 'mercurius';
 import type { Static } from 'typebox';
 
 import { fastifyAltairPlugin } from '@app/lib/graphql/ui.ts';
+import { addScopeHooks } from '@app/routes/hooks/pre-handler.ts';
 import * as routes from '@app/routes/index.ts';
 
 import { buildAjvOptions } from './ajv.ts';
@@ -97,6 +98,8 @@ export async function createServer(
     void res.header('x-request-id', req.id);
     done();
   });
+
+  addScopeHooks(server);
 
   const clientIpHeader = config.server.clientIpHeader;
 

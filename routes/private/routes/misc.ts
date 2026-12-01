@@ -14,7 +14,7 @@ import { Subscriber } from '@app/lib/redis.ts';
 import * as fetcher from '@app/lib/types/fetcher.ts';
 import * as res from '@app/lib/types/res.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
-import { requireLogin, requireScope } from '@app/routes/hooks/pre-handler';
+import { requireLogin } from '@app/routes/hooks/pre-handler';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 import fastifySocketIO from '@app/vendor/fastify-socket.io/index.ts';
@@ -89,7 +89,7 @@ export async function setup(app: App) {
           200: res.Paged(res.Ref(res.Notice)),
         },
       },
-      preHandler: [requireLogin('list notice'), requireScope('read:notify')],
+      preHandler: [requireLogin('list notice')],
     },
     async ({ auth, query: { limit = 20, unread } }) => {
       const data = await Notify.list(auth.userID, { limit, unread });
@@ -142,7 +142,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('clear notice'), requireScope('write:notify')],
+      preHandler: [requireLogin('clear notice')],
     },
     async ({ auth: { userID }, body: { id } }) => {
       if (id?.length === 0) {

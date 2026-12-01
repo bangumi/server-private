@@ -46,7 +46,7 @@ import {
   matchExpected,
   WikiChangedError,
 } from '@app/lib/wiki.ts';
-import { requireLogin, requireScope } from '@app/routes/hooks/pre-handler.ts';
+import { requireLogin } from '@app/routes/hooks/pre-handler.ts';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 
@@ -192,7 +192,7 @@ export async function setup(app: App) {
           }),
         },
       },
-      preHandler: [requireLogin('creating a character'), requireScope('write:wiki')],
+      preHandler: [requireLogin('creating a character')],
     },
     async ({ auth, headers, body: { character, authorID } }) => {
       const adminToken = headers['x-admin-token'];
@@ -403,7 +403,7 @@ export async function setup(app: App) {
           ),
         },
       },
-      preHandler: [requireLogin('editing a character'), requireScope('write:wiki')],
+      preHandler: [requireLogin('editing a character')],
     },
     async ({
       auth,
@@ -564,7 +564,7 @@ export async function setup(app: App) {
           ),
         },
       },
-      preHandler: [requireLogin('uploading image'), requireScope('write:wiki')],
+      preHandler: [requireLogin('uploading image')],
     },
     async ({ auth, headers, body: { img: base64Img, authorID }, params: { characterID } }) => {
       const adminToken = headers['x-admin-token'];
