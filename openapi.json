@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "bangumi private api",
-    "description": "关于订阅通知的 socket.io 相关的文档在 <https://github.com/bangumi/GraphQL/blob/master/docs/socket.io.md>"
+    "description": "订阅通知未读数变化使用 `GET /notify/events`（SSE），详见文档中的 `getNotifyEvents`。"
   },
   "components": {
     "securitySchemes": {
@@ -12072,6 +12072,72 @@
                       "code": "MISSING_SCOPE",
                       "error": "Forbidden",
                       "message": "access token is missing required scope: write:notify",
+                      "statusCode": 403
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "意料之外的服务器错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/p1/notify/events": {
+      "get": {
+        "operationId": "getNotifyEvents",
+        "summary": "通知事件流 (SSE)",
+        "tags": ["misc"],
+        "description": "这是一个 SSE (Server-Sent Events) 流，不是普通的 JSON 响应。\n\n客户端需要使用 EventSource 或类似的 SSE 客户端来订阅此接口。\n\n连接建立后会立即发送一次当前的未读数，之后只在未读数变化时发送 `notify` 事件。",
+        "security": [
+          {
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": ["read:notify"]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SSE 事件数据，事件名为 notify",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["count"],
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "description": "未读通知数"
+                    }
+                  },
+                  "description": "SSE 事件数据，事件名为 notify"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "default error response type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "MISSING_SCOPE": {
+                    "value": {
+                      "code": "MISSING_SCOPE",
+                      "error": "Forbidden",
+                      "message": "access token is missing required scope: read:notify",
                       "statusCode": 403
                     }
                   }
