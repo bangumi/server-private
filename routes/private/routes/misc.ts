@@ -2,11 +2,12 @@ import type { Server } from 'socket.io';
 import t from 'typebox';
 
 import { db, op, schema } from '@app/drizzle';
-import { NeedLoginError } from '@app/lib/auth/index.ts';
+import { EmailNotVerifiedError, NeedLoginError } from '@app/lib/auth/index.ts';
 import * as session from '@app/lib/auth/session.ts';
 import { CookieKey } from '@app/lib/auth/session.ts';
 import { UnexpectedNotFoundError } from '@app/lib/error.ts';
 import { avatar } from '@app/lib/images';
+import { logger } from '@app/lib/logger.ts';
 import { Notify } from '@app/lib/notify.ts';
 import { Security, Tag } from '@app/lib/openapi/index.ts';
 import { Subscriber } from '@app/lib/redis.ts';
@@ -173,7 +174,13 @@ export async function setup(app: App) {
       return;
     }
 
-    const a = await session.get(sessionID);
+    const a = await session.get(sessionID).catch((error: unknown) => {
+      // 邮箱未验证的会话不能用于推送，按未登录断开；其他错误照常记录
+      if (!(error instanceof EmailNotVerifiedError)) {
+        logger.error(error, 'failed to load socket.io session');
+      }
+      return null;
+    });
 
     if (!a) {
       socket.disconnect(true);
