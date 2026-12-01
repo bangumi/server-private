@@ -12100,8 +12100,7 @@
         "description": "这是一个 SSE (Server-Sent Events) 流，不是普通的 JSON 响应。\n\n客户端需要使用 EventSource 或类似的 SSE 客户端来订阅此接口。\n\n连接建立后会立即发送一次当前的未读数，之后只在未读数变化时发送 `notify` 事件。",
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["read:notify"]

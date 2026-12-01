@@ -160,10 +160,7 @@ export function setup(app: App) {
         ].join('\n\n'),
         operationId: 'getNotifyEvents',
         tags: [Tag.Misc],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['read:notify'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:notify'] }],
         response: {
           200: t.Object(
             {
