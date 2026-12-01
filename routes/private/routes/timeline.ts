@@ -35,7 +35,7 @@ export async function setup(app: App) {
         summary: '获取时间线',
         operationId: 'getTimeline',
         tags: [Tag.Timeline],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           mode: t.Optional(
             req.Ref(req.FilterMode, {
@@ -90,10 +90,7 @@ export async function setup(app: App) {
         summary: '发送时间线吐槽',
         operationId: 'createTimelineSay',
         tags: [Tag.Timeline],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         body: t.Intersect([req.Ref(req.CreateContent), req.Ref(req.TurnstileToken)]),
         response: {
           200: t.Object({ id: t.Integer() }),
@@ -132,10 +129,7 @@ export async function setup(app: App) {
         summary: '删除时间线',
         operationId: 'deleteTimeline',
         tags: [Tag.Timeline],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           timelineID: t.Integer(),
         }),
@@ -174,7 +168,7 @@ export async function setup(app: App) {
         summary: '获取时间线回复',
         operationId: 'getTimelineReplies',
         tags: [Tag.Timeline],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           timelineID: t.Integer(),
         }),
@@ -202,10 +196,7 @@ export async function setup(app: App) {
         summary: '创建时间线回复',
         operationId: 'createTimelineReply',
         tags: [Tag.Timeline],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           timelineID: t.Integer(),
         }),
@@ -229,10 +220,7 @@ export async function setup(app: App) {
         summary: '给时间线吐槽点赞',
         operationId: 'likeTimeline',
         tags: [Tag.Timeline],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           timelineID: t.Integer(),
         }),
@@ -272,10 +260,7 @@ export async function setup(app: App) {
         summary: '取消时间线吐槽点赞',
         operationId: 'unlikeTimeline',
         tags: [Tag.Timeline],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           timelineID: t.Integer(),
         }),
@@ -314,7 +299,7 @@ export async function setup(app: App) {
           '每个事件以 `data: {...}\\n\\n` 格式发送。',
         operationId: 'getTimelineEvents',
         tags: [Tag.Timeline],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           cat: t.Optional(
             req.Ref(req.TimelineCat, { description: '时间线类型，不传则订阅所有类型' }),

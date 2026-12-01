@@ -65,7 +65,7 @@ export async function setup(app: App) {
         summary: '获取频道条目讨论',
         operationId: 'getChannelSubjectTopics',
         tags: [Tag.Topic],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           type: req.Ref(req.SubjectType),
         }),
@@ -142,7 +142,7 @@ export async function setup(app: App) {
         summary: '获取频道日志',
         operationId: 'getChannelBlogs',
         tags: [Tag.Blog],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           type: req.Ref(req.SubjectType),
         }),
@@ -217,7 +217,7 @@ export async function setup(app: App) {
         summary: '获取频道热门标签',
         operationId: 'getChannelTags',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           type: req.Ref(req.SubjectType),
         }),

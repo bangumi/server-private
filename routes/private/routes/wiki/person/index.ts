@@ -135,7 +135,7 @@ export async function setup(app: App) {
         params: t.Object({
           personID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(res.PersonWikiInfo),
           401: res.Ref(res.Error, {
@@ -186,10 +186,7 @@ export async function setup(app: App) {
         tags: [Tag.Wiki],
         operationId: 'postPersonInfo',
         summary: '创建人物',
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:wiki'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         body: t.Object({
           person: req.PersonCreate,
           authorID: t.Optional(
@@ -399,10 +396,7 @@ export async function setup(app: App) {
         params: t.Object({
           personID: t.Integer({ minimum: 1 }),
         }),
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:wiki'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         body: t.Object(
           {
             commitMessage: t.String({ minLength: 1 }),
@@ -604,10 +598,7 @@ export async function setup(app: App) {
         params: t.Object({
           personID: t.Integer({ minimum: 1 }),
         }),
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:wiki'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         body: t.Object(
           {
             img: t.String({
@@ -754,7 +745,7 @@ export async function setup(app: App) {
           ),
           offset: t.Optional(t.Integer({ default: 0, minimum: 0, description: 'min 0' })),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.PagedRevisionHistory,
         },
@@ -816,7 +807,7 @@ export async function setup(app: App) {
         params: t.Object({
           revisionID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(res.PersonRevisionWikiInfo),
           404: res.Ref(res.Error, {
@@ -902,7 +893,7 @@ export async function setup(app: App) {
           ),
           offset: t.Optional(t.Integer({ default: 0, minimum: 0, description: 'min 0' })),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.PagedRevisionHistory,
         },
@@ -964,7 +955,7 @@ export async function setup(app: App) {
         params: t.Object({
           revisionID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(PersonSubjectRevisionWikiInfo),
           404: res.Ref(res.Error, {
@@ -1058,7 +1049,7 @@ export async function setup(app: App) {
           ),
           offset: t.Optional(t.Integer({ default: 0, minimum: 0, description: 'min 0' })),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.PagedRevisionHistory,
         },
@@ -1120,7 +1111,7 @@ export async function setup(app: App) {
         params: t.Object({
           revisionID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(PersonCastRevisionWikiInfo),
           404: res.Ref(res.Error, {
@@ -1224,7 +1215,7 @@ export async function setup(app: App) {
           ),
           offset: t.Optional(t.Integer({ default: 0, minimum: 0, description: 'min 0' })),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: PagedUserPersonContribution,
           404: res.Ref(res.Error, {

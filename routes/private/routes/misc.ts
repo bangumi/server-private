@@ -75,10 +75,7 @@ export function setup(app: App) {
         summary: '获取未读通知',
         operationId: 'listNotice',
         tags: [Tag.Misc],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['read:notify'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:notify'] }],
         querystring: t.Object({
           limit: t.Optional(t.Integer({ default: 20, maximum: 40, description: 'max 40' })),
           unread: t.Optional(t.Boolean()),
@@ -121,10 +118,7 @@ export function setup(app: App) {
         description: ['标记通知为已读', '不传id时会清空所有未读通知'].join('\n\n'),
         operationId: 'clearNotice',
         tags: [Tag.Misc],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:notify'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:notify'] }],
         body: t.Object(
           {
             id: t.Optional(t.Array(t.Integer())),

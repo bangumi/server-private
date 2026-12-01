@@ -62,7 +62,7 @@ export async function setup(app: App) {
         summary: '获取角色',
         operationId: 'getCharacter',
         tags: [Tag.Character],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -107,7 +107,7 @@ export async function setup(app: App) {
         summary: '获取角色关联角色',
         operationId: 'getCharacterRelations',
         tags: [Tag.Character],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -175,7 +175,7 @@ export async function setup(app: App) {
         summary: '获取角色出演作品',
         operationId: 'getCharacterCasts',
         tags: [Tag.Character],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -265,7 +265,7 @@ export async function setup(app: App) {
         summary: '获取角色的收藏用户',
         operationId: 'getCharacterCollects',
         tags: [Tag.Character],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -322,7 +322,7 @@ export async function setup(app: App) {
         summary: '获取角色的吐槽箱',
         operationId: 'getCharacterComments',
         tags: [Tag.Character],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -347,7 +347,7 @@ export async function setup(app: App) {
         summary: '获取角色首页相册预览',
         operationId: 'getCharacterPhotoPreview',
         tags: [Tag.Character],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -382,7 +382,7 @@ export async function setup(app: App) {
         summary: '获取角色相册列表',
         operationId: 'getCharacterPhotos',
         tags: [Tag.Character],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -418,7 +418,7 @@ export async function setup(app: App) {
         summary: '获取角色相册图片',
         operationId: 'getCharacterPhoto',
         tags: [Tag.Character],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           characterID: t.Integer(),
           photoID: t.Integer(),
@@ -442,7 +442,7 @@ export async function setup(app: App) {
         summary: '获取角色相册图片的评论',
         operationId: 'getCharacterPhotoComments',
         tags: [Tag.Character],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           characterID: t.Integer(),
           photoID: t.Integer(),
@@ -467,7 +467,7 @@ export async function setup(app: App) {
         summary: '获取角色关联的目录',
         operationId: 'getCharacterIndexes',
         tags: [Tag.Character],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -534,10 +534,7 @@ export async function setup(app: App) {
         summary: '创建角色的吐槽',
         operationId: 'createCharacterComment',
         tags: [Tag.Character],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -563,10 +560,7 @@ export async function setup(app: App) {
         summary: '创建角色相册图片的评论',
         operationId: 'createCharacterPhotoComment',
         tags: [Tag.Character],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           characterID: t.Integer(),
           photoID: t.Integer(),
@@ -596,10 +590,7 @@ export async function setup(app: App) {
         summary: '编辑角色的吐槽',
         operationId: 'updateCharacterComment',
         tags: [Tag.Character],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer(),
         }),
@@ -622,10 +613,7 @@ export async function setup(app: App) {
         summary: '删除角色的吐槽',
         operationId: 'deleteCharacterComment',
         tags: [Tag.Character],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer(),
         }),

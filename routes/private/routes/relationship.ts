@@ -38,7 +38,7 @@ export async function setup(app: App) {
         summary: '获取当前用户的好友列表',
         operationId: 'getMyFriends',
         tags: [Tag.Relationship],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -89,7 +89,7 @@ export async function setup(app: App) {
         operationId: 'addFriend',
         tags: [Tag.Relationship],
         security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
+          { [Security.CookiesSession]: [] },
           { [Security.OAuth2]: ['write:relationship'] },
         ],
         params: t.Object({
@@ -208,7 +208,7 @@ export async function setup(app: App) {
         operationId: 'removeFriend',
         tags: [Tag.Relationship],
         security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
+          { [Security.CookiesSession]: [] },
           { [Security.OAuth2]: ['write:relationship'] },
         ],
         params: t.Object({
@@ -248,7 +248,7 @@ export async function setup(app: App) {
         summary: '获取当前用户的关注者列表',
         operationId: 'getMyFollowers',
         tags: [Tag.Relationship],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -300,7 +300,7 @@ export async function setup(app: App) {
         summary: '获取当前用户的好友 ID 列表',
         operationId: 'getFriendlist',
         tags: [Tag.Relationship],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: t.Object({
             friendlist: t.Array(t.Integer()),
@@ -322,10 +322,7 @@ export async function setup(app: App) {
         summary: '获取当前用户的绝交用户列表',
         operationId: 'getBlocklist',
         tags: [Tag.Relationship],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['read:relationship'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:relationship'] }],
         response: {
           200: t.Object({
             blocklist: t.Array(t.Integer()),
@@ -357,7 +354,7 @@ export async function setup(app: App) {
         operationId: 'addUserToBlocklist',
         tags: [Tag.Relationship],
         security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
+          { [Security.CookiesSession]: [] },
           { [Security.OAuth2]: ['write:relationship'] },
         ],
         params: t.Object({
@@ -406,7 +403,7 @@ export async function setup(app: App) {
         operationId: 'removeUserFromBlocklist',
         tags: [Tag.Relationship],
         security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
+          { [Security.CookiesSession]: [] },
           { [Security.OAuth2]: ['write:relationship'] },
         ],
         params: t.Object({

@@ -12,13 +12,9 @@
         "name": "chiiNextSessionID",
         "description": "使用 [login](#/auth/login) 调用 API 登录，或者 使用 [demo](/demo/login) 登录"
       },
-      "HTTPBearer": {
-        "type": "http",
-        "scheme": "Bearer",
-        "description": "使用 [demo](/demo/login) 登录后创建个人令牌"
-      },
       "OAuth2": {
         "type": "oauth2",
+        "description": "OAuth2 授权，或使用 [demo](/demo/login) 登录后创建的个人令牌",
         "flows": {
           "authorizationCode": {
             "authorizationUrl": "/oauth/authorize",
@@ -5264,8 +5260,7 @@
         },
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -5359,8 +5354,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -5413,8 +5410,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -5502,8 +5498,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -5573,8 +5571,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -5631,8 +5631,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -5714,8 +5716,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -5809,8 +5810,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -5876,8 +5876,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -5935,8 +5934,10 @@
         "tags": ["calendar"],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -6003,8 +6004,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -6084,8 +6087,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -6165,8 +6170,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -6223,8 +6230,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -6311,8 +6320,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -6429,8 +6440,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -6530,8 +6543,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -6608,8 +6623,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -6691,8 +6708,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -6788,8 +6804,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -6889,8 +6907,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -6975,8 +6995,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -7038,8 +7060,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -7119,8 +7143,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -7237,8 +7260,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -7305,8 +7330,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -7372,8 +7396,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -7464,8 +7487,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["read:collection"]
@@ -7586,8 +7608,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["read:collection"]
@@ -7677,8 +7698,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:collection"]
@@ -7764,8 +7784,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:collection"]
@@ -7853,8 +7872,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:collection"]
@@ -7947,8 +7965,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["read:collection"]
@@ -8028,8 +8045,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:collection"]
@@ -8105,8 +8121,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:collection"]
@@ -8199,8 +8214,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["read:collection"]
@@ -8280,8 +8294,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:collection"]
@@ -8357,8 +8370,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:collection"]
@@ -8451,8 +8463,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["read:collection"]
@@ -8532,8 +8543,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:collection"]
@@ -8609,8 +8619,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:collection"]
@@ -8689,8 +8698,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -8735,8 +8746,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -8799,8 +8812,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -8900,8 +8912,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -8977,8 +8988,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -9057,8 +9067,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -9125,8 +9134,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -9209,8 +9217,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -9267,8 +9277,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:relationship"]
@@ -9344,8 +9353,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:relationship"]
@@ -9438,8 +9446,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -9486,8 +9496,10 @@
         "tags": ["relationship"],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -9530,8 +9542,7 @@
         "tags": ["relationship"],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["read:relationship"]
@@ -9607,8 +9618,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:relationship"]
@@ -9692,8 +9702,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:relationship"]
@@ -9806,8 +9815,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -9865,8 +9876,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -9938,8 +9951,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -10016,8 +10031,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -10090,8 +10107,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -10194,8 +10210,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -10252,8 +10270,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -10305,8 +10325,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -10374,8 +10393,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -10427,8 +10448,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -10494,8 +10514,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -10579,8 +10598,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -10656,8 +10674,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -10742,8 +10759,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -10817,8 +10833,10 @@
         "description": "聚合首页所需的全部数据：进度管理、好友时间线、小组话题、热门小组、热门条目讨论与每日放送。根据登录状态分发：未登录时个人区块（进度/时间线/小组话题）为空，仅返回公开区块；已登录时返回全部区块。各个区块独立计算，单个区块失败时返回空数据，不影响其他区块。",
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -10862,8 +10880,7 @@
         },
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:indices"]
@@ -10968,8 +10985,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -11026,8 +11045,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -11079,8 +11100,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:indices"]
@@ -11146,8 +11166,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:indices"]
@@ -11254,8 +11273,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -11320,8 +11341,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:indices"]
@@ -11412,8 +11432,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:indices"]
@@ -11487,8 +11506,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:indices"]
@@ -11556,8 +11574,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -11639,8 +11659,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -11734,8 +11753,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -11801,8 +11819,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -11925,8 +11942,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["read:notify"]
@@ -12025,8 +12041,7 @@
         },
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:notify"]
@@ -12315,8 +12330,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -12403,8 +12420,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -12521,8 +12540,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -12639,8 +12660,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -12740,8 +12763,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -12818,8 +12843,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -12901,8 +12928,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -12998,8 +13024,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -13099,8 +13127,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -13185,8 +13215,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -13248,8 +13280,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -13329,8 +13363,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -13447,8 +13480,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -13515,8 +13550,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -13582,8 +13616,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -13641,8 +13674,7 @@
         "tags": ["user"],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["read:user"]
@@ -13823,8 +13855,7 @@
         },
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:user"]
@@ -13984,8 +14015,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -14042,8 +14075,10 @@
         },
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -14128,8 +14163,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -14211,8 +14248,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -14294,8 +14333,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -14352,8 +14393,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -14482,8 +14525,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -14571,8 +14616,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -14670,8 +14717,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -14760,8 +14809,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -14850,8 +14901,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -14931,8 +14984,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -15012,8 +15067,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -15101,8 +15158,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -15175,8 +15234,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -15271,8 +15329,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -15340,8 +15397,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -15425,8 +15481,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -15502,8 +15557,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -15594,8 +15648,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -15675,8 +15731,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -15773,8 +15831,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -15847,8 +15907,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:collection"]
@@ -15924,8 +15983,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:collection"]
@@ -16016,8 +16074,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -16090,8 +16150,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -16190,8 +16249,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -16248,8 +16309,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -16314,8 +16377,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -16383,8 +16445,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -16436,8 +16500,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -16503,8 +16566,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -16588,8 +16650,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -16665,8 +16726,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -16751,8 +16811,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -16836,8 +16895,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -16902,8 +16963,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -16955,8 +17018,7 @@
         },
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -17039,8 +17101,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -17108,8 +17169,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -17191,8 +17254,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -17291,8 +17353,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -17368,8 +17429,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:topic"]
@@ -17446,8 +17506,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -17525,8 +17587,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -17598,8 +17662,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -17656,8 +17722,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -17724,8 +17792,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -17805,8 +17875,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -17903,8 +17975,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -17985,8 +18059,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -18067,8 +18143,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -18149,8 +18227,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -18231,8 +18311,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -18313,8 +18395,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -18395,8 +18479,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -18475,8 +18561,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -18523,8 +18611,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["read:wiki"]
@@ -18690,8 +18777,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -18816,8 +18902,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -18904,8 +18989,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -18992,8 +19076,7 @@
         },
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -19080,8 +19163,7 @@
         },
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -19160,8 +19242,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -19305,8 +19389,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -19487,8 +19570,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -19613,8 +19695,7 @@
         },
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -19726,8 +19807,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -19815,8 +19898,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -19945,8 +20030,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -20122,8 +20206,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -20227,8 +20310,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -20286,8 +20371,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -20375,8 +20462,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -20434,8 +20523,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -20523,8 +20614,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -20582,8 +20675,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -20670,8 +20765,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -20749,8 +20846,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -20891,8 +20990,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -21050,8 +21148,7 @@
         },
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -21189,8 +21286,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -21324,8 +21420,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -21383,8 +21481,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -21472,8 +21572,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -21531,8 +21633,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -21620,8 +21724,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -21679,8 +21785,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -21767,8 +21875,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -21846,8 +21956,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -22004,8 +22116,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -22189,8 +22300,7 @@
         },
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -22328,8 +22438,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]
@@ -22463,8 +22572,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -22522,8 +22633,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -22611,8 +22724,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -22670,8 +22785,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -22759,8 +22876,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -22818,8 +22937,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -22906,8 +23027,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -22984,8 +23107,10 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
+          },
+          {
+            "OAuth2": []
           }
         ],
         "responses": {
@@ -23140,8 +23265,7 @@
         ],
         "security": [
           {
-            "CookiesSession": [],
-            "HTTPBearer": []
+            "CookiesSession": []
           },
           {
             "OAuth2": ["write:wiki"]

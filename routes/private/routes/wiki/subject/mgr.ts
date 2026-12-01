@@ -22,10 +22,7 @@ export function setup(app: App) {
           subjectID: t.Integer({ examples: [184017] }),
           reason: t.String(),
         }),
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:wiki'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         response: {
           200: t.Object({}),
           401: res.Ref(res.Error),
@@ -77,10 +74,7 @@ export function setup(app: App) {
           subjectID: t.Integer({ examples: [184017] }),
           reason: t.String(),
         }),
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:wiki'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         response: {
           200: t.Object({}),
           401: res.Ref(res.Error),
