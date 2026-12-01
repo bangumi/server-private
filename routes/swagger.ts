@@ -127,7 +127,7 @@ export async function privateAPI(app: App) {
       version: VERSION,
       title: 'bangumi private api',
       description:
-        '关于订阅通知的 socket.io 相关的文档在 <https://github.com/bangumi/GraphQL/blob/master/docs/socket.io.md>',
+        '订阅通知未读数变化使用 `GET /notify/events`（SSE），详见文档中的 `getNotifyEvents`。',
     },
     components: {
       securitySchemes: {

@@ -1,11 +1,10 @@
-import type { Server } from 'socket.io';
+import type { Static } from 'typebox';
 import t from 'typebox';
+import { Value } from 'typebox/value';
 
 import { db, op, schema } from '@app/drizzle';
-import { EmailNotVerifiedError, NeedLoginError } from '@app/lib/auth/index.ts';
-import * as session from '@app/lib/auth/session.ts';
-import { CookieKey } from '@app/lib/auth/session.ts';
-import { UnexpectedNotFoundError } from '@app/lib/error.ts';
+import { NeedLoginError } from '@app/lib/auth/index.ts';
+import { BadRequestError, UnexpectedNotFoundError } from '@app/lib/error.ts';
 import { avatar } from '@app/lib/images';
 import { logger } from '@app/lib/logger.ts';
 import { Notify } from '@app/lib/notify.ts';
@@ -17,15 +16,14 @@ import { LimitAction } from '@app/lib/utils/rate-limit';
 import { requireLogin } from '@app/routes/hooks/pre-handler';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
-import fastifySocketIO from '@app/vendor/fastify-socket.io/index.ts';
 
-declare module 'fastify' {
-  interface FastifyInstance {
-    io: Server;
-  }
-}
+const UserNotifyEventSchema = t.Object({
+  new_notify: t.Integer(),
+});
 
-export async function setup(app: App) {
+type IUserNotifyEvent = Static<typeof UserNotifyEventSchema>;
+
+export function setup(app: App) {
   app.get(
     '/me',
     {
@@ -155,62 +153,91 @@ export async function setup(app: App) {
     },
   );
 
-  await app.register(fastifySocketIO, {
-    path: '/p1/socket-io/',
-  });
-
-  app.io.on('connection', async (socket) => {
-    if (!socket.request.headers.cookie) {
-      socket.disconnect(true);
-      return;
-    }
-
-    const cookie = app.parseCookie(socket.request.headers.cookie);
-
-    const sessionID = cookie[CookieKey];
-
-    if (!sessionID) {
-      socket.disconnect(true);
-      return;
-    }
-
-    const a = await session.get(sessionID).catch((error: unknown) => {
-      // 邮箱未验证的会话不能用于推送，按未登录断开；其他错误照常记录
-      if (!(error instanceof EmailNotVerifiedError)) {
-        logger.error(error, 'failed to load socket.io session');
-      }
-      return null;
-    });
-
-    if (!a) {
-      socket.disconnect(true);
-      return;
-    }
-
-    const userID = a.userID;
-    const watch = `event-user-notify-${userID}`;
-
-    const send = (count: number) => {
-      socket.emit('notify', JSON.stringify({ count }));
-    };
-
-    const callback = (pattern: string, ch: string, msg: string) => {
-      if (ch !== watch) {
-        return;
+  app.get(
+    '/notify/events',
+    {
+      sse: true,
+      schema: {
+        summary: '通知事件流 (SSE)',
+        description: [
+          '这是一个 SSE (Server-Sent Events) 流，不是普通的 JSON 响应。',
+          '客户端需要使用 EventSource 或类似的 SSE 客户端来订阅此接口。',
+          '连接建立后会立即发送一次当前的未读数，之后只在未读数变化时发送 `notify` 事件。',
+        ].join('\n\n'),
+        operationId: 'getNotifyEvents',
+        tags: [Tag.Misc],
+        security: [
+          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
+          { [Security.OAuth2]: ['read:notify'] },
+        ],
+        response: {
+          200: t.Object(
+            {
+              count: t.Integer({ description: '未读通知数' }),
+            },
+            { description: 'SSE 事件数据，事件名为 notify' },
+          ),
+        },
+      },
+      preHandler: [requireLogin('subscribing to notify events')],
+    },
+    async (request, reply) => {
+      const { auth, headers } = request;
+      if (!reply.sse || !headers.accept?.includes('text/event-stream')) {
+        throw new BadRequestError('Accept header must include text/event-stream');
       }
 
-      const { new_notify } = JSON.parse(msg) as { new_notify: number };
-      send(new_notify);
-    };
+      reply.sse.keepAlive();
 
-    Subscriber.addListener('pmessage', callback);
+      const watch = `event-user-notify-${auth.userID}`;
 
-    socket.on('disconnect', () => {
-      Subscriber.removeListener('pmessage', callback);
-    });
+      let cleaned = false;
+      const send = (count: number) => {
+        if (cleaned) {
+          return;
+        }
 
-    const count = await Notify.count(userID);
+        void reply.sse.send({ event: 'notify', data: { count } }).catch((error: unknown) => {
+          logger.error(error, 'failed to send notify event');
+        });
+      };
 
-    send(count);
-  });
+      let pushed = 0;
+      const callback = (_pattern: string, ch: string, msg: string) => {
+        if (ch !== watch) {
+          return;
+        }
+
+        let event: IUserNotifyEvent;
+        try {
+          event = Value.Parse(UserNotifyEventSchema, JSON.parse(msg));
+        } catch (error) {
+          logger.error({ error, msg }, 'failed to parse user notify event');
+          return;
+        }
+
+        pushed++;
+        send(event.new_notify);
+      };
+
+      Subscriber.addListener('pmessage', callback);
+
+      const cleanup = () => {
+        if (cleaned) {
+          return;
+        }
+        cleaned = true;
+        Subscriber.removeListener('pmessage', callback);
+      };
+
+      request.raw.once('close', cleanup);
+      reply.sse.onClose(cleanup);
+
+      const count = await Notify.count(auth.userID);
+      // 订阅期间已经收到推送时，初始计数可能已经过期，以推送为准
+      if (pushed === 0) {
+        send(count);
+      }
+    },
+  );
 }
