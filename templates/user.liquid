@@ -45,23 +45,10 @@
   </div>
 
   <script type='module'>
-    import { io } from 'https://cdn.jsdelivr.net/npm/socket.io-client@4/dist/socket.io.esm.min.js';
+    const source = new EventSource('/p1/notify/events');
 
-    const socket = io(location.host, {
-      path: '/p1/socket-io/',
-      reconnection: true,
-      reconnectionDelay: 5000,
-      reconnectionDelayMax: 10000,
-      transports: ['websocket'],
-    });
-
-    socket.on('notify', (ev) => {
-      console.log(ev);
-    });
-
-    socket.on('connect_error', () => {
-      // revert to classic upgrade
-      socket.io.opts.transports = ['polling', 'websocket'];
+    source.addEventListener('notify', (ev) => {
+      console.log(JSON.parse(ev.data));
     });
   </script>
 {% endblock %}
