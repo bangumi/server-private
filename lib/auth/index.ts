@@ -50,6 +50,12 @@ export const ResetPasswordRequiredError = createError<[]>(
   403,
 );
 
+export const EmailNotVerifiedError = createError<[]>(
+  'EMAIL_NOT_VERIFIED',
+  'you need to verify your email before using this API',
+  403,
+);
+
 export const UserGroup = Object.freeze({
   Unknown: 0,
   Admin: 1,
@@ -78,6 +84,7 @@ export interface IAuth {
   source: number;
   /** Access token 被授予的 scope，`null` 表示凭据不受 scope 限制 */
   scope: TokenScope;
+  emailVerified: boolean;
 }
 
 export async function byHeader(key: string | string[] | undefined): Promise<IAuth | null> {
@@ -106,6 +113,7 @@ interface AuthUser {
   joinedAt: number;
   group: number;
   acl: string;
+  emailVerified: boolean;
 }
 
 interface CachedTokenAuth {
@@ -116,7 +124,7 @@ interface CachedTokenAuth {
 }
 
 const tokenAuthCache = TypedCache<string, CachedTokenAuth>((token) => `auth:v6:token:${token}`);
-const userCache = TypedCache<number, AuthUser>((userID) => `auth:v3:user:${userID}`);
+const userCache = TypedCache<number, AuthUser>((userID) => `auth:v4:user:${userID}`);
 
 export async function invalidateTokenCache(accessToken: string): Promise<void> {
   await tokenAuthCache.del(accessToken);
@@ -180,14 +188,30 @@ export async function invalidatePasswordCache(userID: number): Promise<void> {
 }
 
 async function fetchAuthUser(userID: number): Promise<AuthUser> {
-  const user = await db.query.chiiUsers.findFirst({
-    columns: { id: true, regdate: true, groupid: true, acl: true },
-    where: op.eq(schema.chiiUsers.id, userID),
-  });
+  const [user] = await db
+    .select({
+      id: schema.chiiUsers.id,
+      regdate: schema.chiiUsers.regdate,
+      groupid: schema.chiiUsers.groupid,
+      acl: schema.chiiUsers.acl,
+      emailVerified: schema.chiiUserFields.emailVerified,
+      emailVerifyDateline: schema.chiiUserFields.emailVerifyDateline,
+    })
+    .from(schema.chiiUsers)
+    .innerJoin(schema.chiiUserFields, op.eq(schema.chiiUsers.id, schema.chiiUserFields.uid))
+    .where(op.eq(schema.chiiUsers.id, userID))
+    .limit(1);
   if (!user) {
     throw new TokenNotValidError();
   }
-  return { id: user.id, group: user.groupid, joinedAt: user.regdate, acl: user.acl };
+  return {
+    id: user.id,
+    group: user.groupid,
+    joinedAt: user.regdate,
+    acl: user.acl,
+    // legacy rule: an empty verify dateline means the account predates email verification
+    emailVerified: user.emailVerified !== 0 || user.emailVerifyDateline === 0,
+  };
 }
 
 async function getAuthUser(userID: number): Promise<AuthUser> {
@@ -243,6 +267,7 @@ export function emptyAuth(): IAuth {
     groupID: 0,
     source: defaultSource,
     scope: null,
+    emailVerified: false,
   };
 }
 
@@ -251,6 +276,10 @@ async function userToAuth(user: AuthUser, appID = '', scope: TokenScope = null):
   const permission = await fetchUserPermission({ groupid: user.group, acl: user.acl });
   if (user.group === UserGroup.Banned || isBanned(permission)) {
     throw new UserBannedError();
+  }
+
+  if (!user.emailVerified) {
+    throw new EmailNotVerifiedError();
   }
 
   const privacy = await fetchPrivacyByUserID(userID);
@@ -268,6 +297,7 @@ async function userToAuth(user: AuthUser, appID = '', scope: TokenScope = null):
     groupID: user.group,
     source: getTimelineSourceFromAppID(appID) ?? defaultSource,
     scope,
+    emailVerified: user.emailVerified,
   };
 }
 

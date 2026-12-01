@@ -135,6 +135,31 @@ test('should invalidate force reset password cache from memberfields event', asy
   await expect(isForceResetPassword(testUserID)).resolves.toBe(false);
 });
 
+test('should invalidate user auth cache when email verification changes from memberfields event', async () => {
+  await expect(byUserID(testUserID)).resolves.toMatchObject({ emailVerified: true });
+
+  await db
+    .update(schema.chiiUserFields)
+    .set({ emailVerified: 0, emailVerifyDateline: 1_700_000_000 })
+    .where(op.eq(schema.chiiUserFields.uid, testUserID));
+
+  await expect(byUserID(testUserID)).resolves.toMatchObject({ emailVerified: true });
+
+  await handleFields({
+    topic: 'debezium.chii.bangumi.chii_memberfields',
+    key: JSON.stringify({ uid: testUserID }),
+    value: Buffer.from(
+      JSON.stringify({
+        op: 'u',
+        before: { email_verified: 0, email_verify_dateline: 0 },
+        after: { email_verified: 0, email_verify_dateline: 1_700_000_000 },
+      }),
+    ),
+  });
+
+  await expect(byUserID(testUserID)).rejects.toMatchObject({ code: 'EMAIL_NOT_VERIFIED' });
+});
+
 test('should invalidate friendship caches from friend event', async () => {
   await redis.sadd(friendsCacheKey, 0, testFriendID);
   await Promise.all(invalidatedFriendshipCacheKeys.map((key) => redis.set(key, 'cached')));

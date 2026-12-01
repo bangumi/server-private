@@ -55,9 +55,13 @@ interface UserFieldsPayload {
   op: EventOp;
   before?: {
     reset_password_force: number;
+    email_verified: number;
+    email_verify_dateline: number;
   } | null;
   after?: {
     reset_password_force: number;
+    email_verified: number;
+    email_verify_dateline: number;
   } | null;
 }
 
@@ -72,6 +76,14 @@ export async function handleFields({ key, value }: KafkaMessage) {
 
       if (payload.before?.reset_password_force !== payload.after?.reset_password_force) {
         await invalidateForceResetPasswordCache(idx.uid);
+      }
+
+      const emailStateChanged =
+        payload.op !== EventOp.Update ||
+        payload.before?.email_verified !== payload.after?.email_verified ||
+        payload.before?.email_verify_dateline !== payload.after?.email_verify_dateline;
+      if (emailStateChanged) {
+        await invalidateUserCache(idx.uid);
       }
       break;
     }
