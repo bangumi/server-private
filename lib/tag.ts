@@ -32,7 +32,7 @@ export function validateTags(tags: string[]): string[] {
       break;
     }
   }
-  return [...result].toSorted();
+  return [...result];
 }
 
 /**

@@ -81,7 +81,7 @@ describe('validateTags', () => {
     expect(validateTags(['x\\'])).toEqual([]);
   });
 
-  test('should keep normal tags', () => {
-    expect(validateTags(['动画', 'Sci-Fi', 'AT&T'])).toEqual(['AT&T', 'Sci-Fi', '动画']);
+  test('should keep normal tags in input order', () => {
+    expect(validateTags(['动画', 'Sci-Fi', 'AT&T'])).toEqual(['动画', 'Sci-Fi', 'AT&T']);
   });
 });
