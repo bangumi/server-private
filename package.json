@@ -87,7 +87,7 @@
     "@bufbuild/buf": "1.75.0",
     "@bufbuild/protoc-gen-es": "2.16.0",
     "@eslint/js": "10.0.1",
-    "@graphql-codegen/cli": "7.4.6",
+    "@graphql-codegen/cli": "8.0.0",
     "@graphql-codegen/introspection": "7.0.0",
     "@graphql-codegen/typescript": "7.0.1",
     "@graphql-codegen/typescript-resolvers": "7.0.1",
