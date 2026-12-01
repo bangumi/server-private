@@ -22,7 +22,7 @@ import * as Subject from '@app/lib/subject/index.ts';
 import * as fetcher from '@app/lib/types/fetcher.ts';
 import * as res from '@app/lib/types/res.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
-import { requireLogin, requirePermission, requireScope } from '@app/routes/hooks/pre-handler.ts';
+import { requireLogin, requirePermission } from '@app/routes/hooks/pre-handler.ts';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 
@@ -75,7 +75,7 @@ export function setup(app: App) {
           }),
         },
       },
-      preHandler: [requireLogin('list subject covers'), requireScope('read:wiki')],
+      preHandler: [requireLogin('list subject covers')],
     },
     async ({ params: { subjectID }, auth }) => {
       const s = await getSubjectInfo(subjectID);
@@ -187,7 +187,6 @@ export function setup(app: App) {
       },
       preHandler: [
         requireLogin('upload a subject cover'),
-        requireScope('write:wiki'),
         requirePermission('upload subject cover', (auth) => auth.permission.subject_edit ?? false),
       ],
     },
@@ -269,7 +268,6 @@ export function setup(app: App) {
       },
       preHandler: [
         requireLogin('vote for subject cover'),
-        requireScope('write:wiki'),
         requirePermission('vote for subject cover', (auth) => auth.permission.subject_edit),
       ],
     },
@@ -328,7 +326,6 @@ export function setup(app: App) {
       },
       preHandler: [
         requireLogin('vote for subject cover'),
-        requireScope('write:wiki'),
         requirePermission('vote for subject cover', (auth) => auth.permission.subject_edit),
       ],
     },

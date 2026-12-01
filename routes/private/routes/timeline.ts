@@ -20,7 +20,7 @@ import * as res from '@app/lib/types/res.ts';
 import { formatErrors } from '@app/lib/types/res.ts';
 import { fetchFriends } from '@app/lib/user/utils.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
-import { requireLogin, requireScope, requireTurnstileToken } from '@app/routes/hooks/pre-handler';
+import { requireLogin, requireTurnstileToken } from '@app/routes/hooks/pre-handler';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 
@@ -100,11 +100,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [
-        requireLogin('posting a say'),
-        requireScope('write:topic'),
-        requireTurnstileToken(),
-      ],
+      preHandler: [requireLogin('posting a say'), requireTurnstileToken()],
     },
     async ({ auth, body: { content } }) => {
       if (!Dam.allCharacterPrintable(content)) {
@@ -147,7 +143,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('deleting a timeline'), requireScope('write:topic')],
+      preHandler: [requireLogin('deleting a timeline')],
     },
     async ({ auth, params: { timelineID } }) => {
       const timeline = await fetchTimelineByID(auth, timelineID);
@@ -219,11 +215,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [
-        requireLogin('creating a reply'),
-        requireScope('write:topic'),
-        requireTurnstileToken(),
-      ],
+      preHandler: [requireLogin('creating a reply'), requireTurnstileToken()],
     },
     async ({ auth, body: { content, replyTo = 0 }, params: { timelineID } }) => {
       return await comment.create(auth, timelineID, content, replyTo);
@@ -252,7 +244,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('liking a timeline'), requireScope('write:topic')],
+      preHandler: [requireLogin('liking a timeline')],
     },
     async ({ auth, params: { timelineID }, body: { value } }) => {
       const timeline = await fetchTimelineByID(auth, timelineID);
@@ -291,7 +283,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('liking a timeline'), requireScope('write:topic')],
+      preHandler: [requireLogin('liking a timeline')],
     },
     async ({ auth, params: { timelineID } }) => {
       const timeline = await fetchTimelineByID(auth, timelineID);

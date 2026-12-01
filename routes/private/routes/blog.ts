@@ -15,7 +15,7 @@ import * as res from '@app/lib/types/res.ts';
 import { formatErrors } from '@app/lib/types/res.ts';
 import { isFriends } from '@app/lib/user/utils.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
-import { requireLogin, requireScope, requireTurnstileToken } from '@app/routes/hooks/pre-handler';
+import { requireLogin, requireTurnstileToken } from '@app/routes/hooks/pre-handler';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 
@@ -44,11 +44,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [
-        requireLogin('create blog entry'),
-        requireScope('write:topic'),
-        requireTurnstileToken(),
-      ],
+      preHandler: [requireLogin('create blog entry'), requireTurnstileToken()],
     },
     async ({ auth, body }) => {
       const { subjectIDs } = body;
@@ -300,11 +296,7 @@ export async function setup(app: App) {
           429: res.Ref(res.Error),
         },
       },
-      preHandler: [
-        requireLogin('creating a comment'),
-        requireScope('write:topic'),
-        requireTurnstileToken(),
-      ],
+      preHandler: [requireLogin('creating a comment'), requireTurnstileToken()],
     },
     async ({ auth, body: { content, replyTo = 0 }, params: { entryID } }) => {
       const entry = await fetcher.fetchSlimBlogEntryByID(entryID, auth.userID);
@@ -334,7 +326,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('edit a comment'), requireScope('write:topic')],
+      preHandler: [requireLogin('edit a comment')],
     },
     async ({ auth, body: { content }, params: { commentID } }) => {
       return await comment.update(auth, commentID, content);
@@ -359,7 +351,7 @@ export async function setup(app: App) {
           200: t.Object({}),
         },
       },
-      preHandler: [requireLogin('delete a comment'), requireScope('write:topic')],
+      preHandler: [requireLogin('delete a comment')],
     },
     async ({ auth, params: { commentID } }) => {
       return await comment.delete(auth, commentID);
@@ -388,7 +380,7 @@ export async function setup(app: App) {
           404: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('update blog entry'), requireScope('write:topic')],
+      preHandler: [requireLogin('update blog entry')],
     },
     async ({ auth, params: { entryID }, body }) => {
       const [current] = await db

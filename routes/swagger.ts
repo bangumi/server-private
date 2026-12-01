@@ -64,6 +64,29 @@ const transform: transformer = ({ schema, url }) => {
   }
 
   const response = (schema.response ?? {}) as Record<number, unknown>;
+  for (const [status, item] of Object.entries(response)) {
+    if (!item || typeof item !== 'object') {
+      continue;
+    }
+
+    const examples = (item as Record<string, unknown>)['x-examples'];
+    if (!examples) {
+      continue;
+    }
+
+    // OpenAPI 下 `$ref` 不能和 `x-examples` 并存，把示例移到 media type 层
+    const errorSchema = { ...(item as Record<string, unknown>) };
+    delete errorSchema['x-examples'];
+    response[Number(status)] = {
+      description: errorSchema.description ?? 'default error response type',
+      content: {
+        'application/json': {
+          schema: errorSchema,
+          examples,
+        },
+      },
+    };
+  }
   if (!response[500]) {
     response[500] = res.Ref(res.Error, {
       description: '意料之外的服务器错误',

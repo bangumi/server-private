@@ -38,6 +38,12 @@ export const NotAllowedError = createError<[string]>(
   403,
 );
 
+export const MissingScopeError = createError<[string]>(
+  'MISSING_SCOPE',
+  'access token is missing required scope: %s',
+  403,
+);
+
 export const UserBannedError = createError<[]>(
   'USER_BANNED',
   'this account has been banned or deleted',

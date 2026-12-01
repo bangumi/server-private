@@ -14,7 +14,7 @@ import {
   serializePrivacyRaw,
 } from '@app/lib/user/privacy.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
-import { requireLogin, requireScope } from '@app/routes/hooks/pre-handler.ts';
+import { requireLogin } from '@app/routes/hooks/pre-handler.ts';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 
@@ -84,7 +84,7 @@ export async function setup(app: App) {
           401: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('get privacy'), requireScope('read:user')],
+      preHandler: [requireLogin('get privacy')],
     },
     async ({ auth }) => {
       const privacy = await requirePrivacyField(auth.userID);
@@ -115,7 +115,7 @@ export async function setup(app: App) {
           403: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('patch privacy'), requireScope('write:user')],
+      preHandler: [requireLogin('patch privacy')],
     },
     async ({ auth, body }) => {
       const privacy = await requirePrivacyField(auth.userID);

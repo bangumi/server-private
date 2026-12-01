@@ -7,7 +7,7 @@ import { Security, Tag } from '@app/lib/openapi/index.ts';
 import { RevType } from '@app/lib/rev/type.ts';
 import * as res from '@app/lib/types/res.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
-import { requireLogin, requireScope } from '@app/routes/hooks/pre-handler.ts';
+import { requireLogin } from '@app/routes/hooks/pre-handler.ts';
 import { rateLimit } from '@app/routes/hooks/rate-limit';
 import type { App } from '@app/routes/type.ts';
 
@@ -32,7 +32,7 @@ export function setup(app: App) {
           403: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('lock a subject'), requireScope('write:wiki')],
+      preHandler: [requireLogin('lock a subject')],
     },
     async ({ body, auth }) => {
       if (!auth.permission.subject_lock) {
@@ -87,7 +87,7 @@ export function setup(app: App) {
           403: res.Ref(res.Error),
         },
       },
-      preHandler: [requireLogin('unlock a subject'), requireScope('write:wiki')],
+      preHandler: [requireLogin('unlock a subject')],
     },
     async ({ body, auth }) => {
       if (!auth.permission.subject_lock) {
