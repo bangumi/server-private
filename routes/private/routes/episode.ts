@@ -23,7 +23,7 @@ export async function setup(app: App) {
         operationId: 'getEpisode',
         summary: '获取章节信息',
         tags: [Tag.Episode],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           episodeID: t.Integer({ minimum: 1 }),
         }),
@@ -63,7 +63,7 @@ export async function setup(app: App) {
         operationId: 'getEpisodeComments',
         summary: '获取条目的章节吐槽箱',
         tags: [Tag.Episode],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           episodeID: t.Integer({ minimum: 1 }),
         }),
@@ -88,10 +88,7 @@ export async function setup(app: App) {
         operationId: 'createEpisodeComment',
         summary: '创建条目的章节吐槽',
         tags: [Tag.Episode],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           episodeID: t.Integer({ minimum: 1 }),
         }),
@@ -121,10 +118,7 @@ export async function setup(app: App) {
         summary: '给条目的章节吐槽点赞',
         operationId: 'likeEpisodeComment',
         tags: [Tag.Episode],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer(),
         }),
@@ -165,10 +159,7 @@ export async function setup(app: App) {
         summary: '取消条目的章节吐槽点赞',
         operationId: 'unlikeEpisodeComment',
         tags: [Tag.Episode],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer(),
         }),
@@ -195,10 +186,7 @@ export async function setup(app: App) {
         operationId: 'updateEpisodeComment',
         summary: '编辑条目的章节吐槽',
         tags: [Tag.Episode],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer({ minimum: 1 }),
         }),
@@ -222,10 +210,7 @@ export async function setup(app: App) {
         operationId: 'deleteEpisodeComment',
         summary: '删除条目的章节吐槽',
         tags: [Tag.Episode],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer({ minimum: 1 }),
         }),

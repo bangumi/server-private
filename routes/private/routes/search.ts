@@ -18,7 +18,7 @@ export async function setup(app: App) {
         summary: '搜索条目',
         operationId: 'searchSubjects',
         tags: [Tag.Search],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -73,7 +73,7 @@ export async function setup(app: App) {
         summary: '搜索角色',
         operationId: 'searchCharacters',
         tags: [Tag.Search],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -120,7 +120,7 @@ export async function setup(app: App) {
         summary: '搜索人物',
         operationId: 'searchPersons',
         tags: [Tag.Search],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),

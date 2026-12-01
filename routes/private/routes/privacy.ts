@@ -75,10 +75,7 @@ export async function setup(app: App) {
         summary: 'Get current user privacy settings',
         operationId: 'getPrivacy',
         tags: [Tag.User],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['read:user'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:user'] }],
         response: {
           200: PrivacyResponse,
           401: res.Ref(res.Error),
@@ -103,10 +100,7 @@ export async function setup(app: App) {
         summary: 'Update current user privacy settings',
         operationId: 'patchPrivacy',
         tags: [Tag.User],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:user'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:user'] }],
         body: PrivacyPatchBody,
         response: {
           200: PrivacyResponse,

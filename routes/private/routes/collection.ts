@@ -56,10 +56,7 @@ export async function setup(app: App) {
         summary: '获取好友最近的条目收藏',
         operationId: 'getFriendsSubjectCollections',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['read:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:collection'] }],
         querystring: t.Object({
           subjectType: req.Ref(req.SubjectType),
           limit: t.Optional(
@@ -141,10 +138,7 @@ export async function setup(app: App) {
         summary: '获取当前用户的条目收藏',
         operationId: 'getMySubjectCollections',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['read:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:collection'] }],
         querystring: t.Object({
           subjectType: t.Optional(req.Ref(req.SubjectType)),
           type: t.Optional(req.Ref(req.CollectionType)),
@@ -225,10 +219,7 @@ export async function setup(app: App) {
         summary: '更新条目进度',
         operationId: 'updateSubjectProgress',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -347,10 +338,7 @@ export async function setup(app: App) {
         summary: '新增或修改条目收藏',
         operationId: 'updateSubjectCollection',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -560,10 +548,7 @@ export async function setup(app: App) {
         summary: '更新章节进度',
         operationId: 'updateEpisodeProgress',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           episodeID: t.Integer(),
         }),
@@ -710,10 +695,7 @@ export async function setup(app: App) {
         summary: '获取当前用户的角色收藏',
         operationId: 'getMyCharacterCollections',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['read:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:collection'] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -777,10 +759,7 @@ export async function setup(app: App) {
         summary: '新增角色收藏',
         operationId: 'addCharacterCollection',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -850,10 +829,7 @@ export async function setup(app: App) {
         summary: '删除角色收藏',
         operationId: 'deleteCharacterCollection',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -910,10 +886,7 @@ export async function setup(app: App) {
         summary: '获取当前用户的人物收藏',
         operationId: 'getMyPersonCollections',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['read:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:collection'] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -971,10 +944,7 @@ export async function setup(app: App) {
         summary: '新增人物收藏',
         operationId: 'addPersonCollection',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -1044,10 +1014,7 @@ export async function setup(app: App) {
         summary: '删除人物收藏',
         operationId: 'deletePersonCollection',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -1104,10 +1071,7 @@ export async function setup(app: App) {
         summary: '获取当前用户的目录收藏',
         operationId: 'getMyIndexCollections',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['read:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:collection'] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -1162,10 +1126,7 @@ export async function setup(app: App) {
         summary: '新增目录收藏',
         operationId: 'addIndexCollection',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           indexID: t.Integer(),
         }),
@@ -1222,10 +1183,7 @@ export async function setup(app: App) {
         summary: '删除目录收藏',
         operationId: 'deleteIndexCollection',
         tags: [Tag.Collection],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:collection'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           indexID: t.Integer(),
         }),

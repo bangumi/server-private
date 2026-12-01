@@ -138,13 +138,9 @@ export async function privateAPI(app: App) {
           description:
             '使用 [login](#/auth/login) 调用 API 登录，或者 使用 [demo](/demo/login) 登录',
         },
-        [Security.HTTPBearer]: {
-          type: 'http',
-          scheme: 'Bearer',
-          description: '使用 [demo](/demo/login) 登录后创建个人令牌',
-        },
         [Security.OAuth2]: {
           type: 'oauth2',
+          description: 'OAuth2 授权，或使用 [demo](/demo/login) 登录后创建的个人令牌',
           flows: {
             authorizationCode: {
               authorizationUrl: '/oauth/authorize',

@@ -53,7 +53,7 @@ export async function setup(app: App) {
         operationId: 'getGroups',
         summary: '获取小组列表',
         tags: [Tag.Group],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           mode: t.Optional(req.Ref(req.GroupFilterMode)),
           sort: req.Ref(req.GroupSort),
@@ -158,7 +158,7 @@ export async function setup(app: App) {
         operationId: 'getGroup',
         summary: '获取小组详情',
         tags: [Tag.Group],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           groupName: t.String({ minLength: 1 }),
         }),
@@ -199,7 +199,7 @@ export async function setup(app: App) {
         operationId: 'getGroupMembers',
         summary: '获取小组成员列表',
         tags: [Tag.Group],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           groupName: t.String({ minLength: 1 }),
         }),
@@ -256,7 +256,7 @@ export async function setup(app: App) {
         operationId: 'getGroupTopics',
         summary: '获取小组话题列表',
         tags: [Tag.Group],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           groupName: t.String({ minLength: 1 }),
         }),
@@ -310,7 +310,7 @@ export async function setup(app: App) {
         operationId: 'getRecentGroupTopics',
         summary: '获取最新的小组话题',
         tags: [Tag.Group],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           mode: req.Ref(req.GroupTopicFilterMode, {
             description: '登录时默认为 joined, 未登录或没有加入小组时始终为 all',
@@ -444,10 +444,7 @@ export async function setup(app: App) {
         operationId: 'createGroupTopic',
         summary: '创建小组话题',
         tags: [Tag.Group],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           groupName: t.String({ minLength: 1 }),
         }),
@@ -523,7 +520,7 @@ export async function setup(app: App) {
         operationId: 'getGroupTopic',
         summary: '获取小组话题详情',
         tags: [Tag.Topic],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           topicID: t.Integer(),
         }),
@@ -571,10 +568,7 @@ export async function setup(app: App) {
         operationId: 'editGroupTopic',
         description: '编辑小组话题',
         tags: [Tag.Topic],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           topicID: t.Integer(),
         }),
@@ -657,7 +651,7 @@ export async function setup(app: App) {
         operationId: 'getGroupPost',
         summary: '获取小组话题回复详情',
         tags: [Tag.Topic],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           postID: t.Integer(),
         }),
@@ -695,10 +689,7 @@ export async function setup(app: App) {
         summary: '给小组话题回复点赞',
         operationId: 'likeGroupPost',
         tags: [Tag.Topic],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           postID: t.Integer(),
         }),
@@ -725,10 +716,7 @@ export async function setup(app: App) {
         summary: '取消小组话题回复点赞',
         operationId: 'unlikeGroupPost',
         tags: [Tag.Topic],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           postID: t.Integer(),
         }),
@@ -751,10 +739,7 @@ export async function setup(app: App) {
         operationId: 'editGroupPost',
         summary: '编辑小组话题回复',
         tags: [Tag.Topic],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           postID: t.Integer(),
         }),
@@ -778,10 +763,7 @@ export async function setup(app: App) {
         operationId: 'deleteGroupPost',
         summary: '删除小组话题回复',
         tags: [Tag.Topic],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           postID: t.Integer(),
         }),
@@ -804,10 +786,7 @@ export async function setup(app: App) {
         operationId: 'createGroupReply',
         summary: '创建小组话题回复',
         tags: [Tag.Topic],
-        security: [
-          { [Security.CookiesSession]: [], [Security.HTTPBearer]: [] },
-          { [Security.OAuth2]: ['write:topic'] },
-        ],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           topicID: t.Integer(),
         }),

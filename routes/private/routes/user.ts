@@ -32,7 +32,7 @@ export async function setup(app: App) {
         summary: '获取用户信息',
         operationId: 'getUser',
         tags: [Tag.User],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           username: t.String(),
         }),
@@ -81,7 +81,7 @@ export async function setup(app: App) {
         summary: '获取用户的好友列表',
         operationId: 'getUserFriends',
         tags: [Tag.User],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           username: t.String(),
         }),
@@ -141,7 +141,7 @@ export async function setup(app: App) {
         summary: '获取用户的关注者列表',
         operationId: 'getUserFollowers',
         tags: [Tag.User],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           username: t.String(),
         }),
@@ -201,7 +201,7 @@ export async function setup(app: App) {
         summary: '获取用户条目收藏',
         operationId: 'getUserSubjectCollections',
         tags: [Tag.User],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           username: t.String({ minLength: 1 }),
         }),
@@ -292,7 +292,7 @@ export async function setup(app: App) {
         summary: '获取用户角色收藏',
         operationId: 'getUserCharacterCollections',
         tags: [Tag.User],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           username: t.String({ minLength: 1 }),
         }),
@@ -357,7 +357,7 @@ export async function setup(app: App) {
         summary: '获取用户人物收藏',
         operationId: 'getUserPersonCollections',
         tags: [Tag.User],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           username: t.String({ minLength: 1 }),
         }),
@@ -416,7 +416,7 @@ export async function setup(app: App) {
         summary: '获取用户目录收藏',
         operationId: 'getUserIndexCollections',
         tags: [Tag.User],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           username: t.String({ minLength: 1 }),
         }),
@@ -479,7 +479,7 @@ export async function setup(app: App) {
         summary: '获取用户加入的小组',
         operationId: 'getUserGroups',
         tags: [Tag.User],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           username: t.String({ minLength: 1 }),
         }),
@@ -537,7 +537,7 @@ export async function setup(app: App) {
         summary: '获取用户创建的目录',
         operationId: 'getUserIndexes',
         tags: [Tag.User],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           username: t.String({ minLength: 1 }),
         }),
@@ -596,7 +596,7 @@ export async function setup(app: App) {
         summary: '获取用户创建的日志',
         operationId: 'getUserBlogs',
         tags: [Tag.User],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           username: t.String({ minLength: 1 }),
         }),
@@ -651,7 +651,7 @@ export async function setup(app: App) {
         summary: '获取用户时间胶囊',
         operationId: 'getUserTimeline',
         tags: [Tag.User],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           username: t.String({ minLength: 1 }),
         }),

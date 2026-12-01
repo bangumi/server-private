@@ -26,7 +26,7 @@ export async function setup(app: App) {
         summary: '报告疑虑',
         operationId: 'createReport',
         tags: [Tag.User],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         body: Ref(req.CreateReport),
         response: {
           200: t.Object({

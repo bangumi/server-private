@@ -28,7 +28,7 @@ export async function setup(app: App) {
         summary: '获取每日放送',
         operationId: 'getCalendar',
         tags: [Tag.Calendar],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(Calendar),
         },

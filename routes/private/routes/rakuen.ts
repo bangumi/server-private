@@ -18,7 +18,7 @@ export async function setup(app: App) {
           'type=my_group 时仅返回已加入小组的话题，未登录返回空数据。',
         operationId: 'getRaKuenTopics',
         tags: [Tag.RaKuen],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           type: t.Optional(req.Ref(req.RaKuenTopicType, { default: 'all' })),
           limit: t.Optional(
