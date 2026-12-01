@@ -79,7 +79,6 @@
     "pino": "10.4.0",
     "pino-pretty": "13.2.0",
     "reflect-metadata": "0.2.2",
-    "socket.io": "4.8.4",
     "socks-proxy-agent": "10.1.0",
     "typebox": "1.4.3",
     "yaml": "2.9.1"
@@ -119,7 +118,7 @@
     "eslint-plugin-unused-imports": "4.4.1",
     "graphql-tag": "2.12.7",
     "husky": "9.1.7",
-    "ioredis-mock": "8.13.1",
+    "ioredis-mock": "9.0.0",
     "lint-staged": "17.6.0",
     "mercurius-integration-testing": "9.0.1",
     "nodemon": "3.1.14",
