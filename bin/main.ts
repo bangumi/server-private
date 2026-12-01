@@ -2,6 +2,8 @@ import * as console from 'node:console';
 import * as crypto from 'node:crypto';
 import * as process from 'node:process';
 
+import { LogController } from 'fastify';
+
 import config, { production, stage } from '@app/lib/config.ts';
 import { producer } from '@app/lib/kafka.ts';
 import { logger } from '@app/lib/logger.ts';
@@ -19,7 +21,9 @@ async function main() {
 
   const server = await createServer({
     loggerInstance: logger.child({ name: 'fastify' }, { level: production ? 'warn' : 'info' }),
-    disableRequestLogging: process.env.ENABLE_REQUEST_LOGGING !== 'true',
+    logController: new LogController({
+      disableRequestLogging: process.env.ENABLE_REQUEST_LOGGING !== 'true',
+    }),
     genReqId:
       production || stage
         ? (req) => {
