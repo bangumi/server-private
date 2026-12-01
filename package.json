@@ -118,7 +118,7 @@
     "eslint-plugin-unused-imports": "4.4.1",
     "graphql-tag": "2.12.7",
     "husky": "9.1.7",
-    "ioredis-mock": "8.13.1",
+    "ioredis-mock": "9.0.0",
     "lint-staged": "17.6.0",
     "mercurius-integration-testing": "9.0.1",
     "nodemon": "3.1.14",
