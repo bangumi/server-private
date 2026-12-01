@@ -5,7 +5,7 @@ import { db, op, schema } from '@app/drizzle';
 import { invalidateTokenCache, NotAllowedError } from '@app/lib/auth/index.ts';
 import { CSRF } from '@app/lib/csrf.ts';
 import { BadRequestError } from '@app/lib/error.ts';
-import { LegacyDefaultScope, Scope, scopeColumnValue, ScopeDescription } from '@app/lib/scope.ts';
+import { LegacyDefaultScope, scopeColumnValue, ScopeDescription } from '@app/lib/scope.ts';
 import { randomBase62String } from '@app/lib/utils/index.ts';
 import { LimitAction } from '@app/lib/utils/rate-limit';
 import { redirectIfNotLogin, requireLogin } from '@app/routes/hooks/pre-handler.ts';
@@ -18,7 +18,7 @@ interface TokenInfo {
   name: string;
 }
 
-const ScopeName = t.Union(Object.keys(Scope.properties).map((name) => t.Literal(name)));
+const ScopeName = t.Union(Object.keys(ScopeDescription).map((name) => t.Literal(name)));
 
 export function setup(app: App) {
   const csrf = new CSRF();
