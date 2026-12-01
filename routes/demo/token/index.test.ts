@@ -136,7 +136,7 @@ describe('demo tokens', () => {
     expect(expired?.expiredAt.getTime()).toBeLessThan(tokenRow.expiredAt.getTime());
   });
 
-  test('create page lists scopes and checks the legacy defaults', async () => {
+  test('create page lists scopes and checks none by default', async () => {
     const app = await createApp();
 
     const page = await app.inject({ method: 'GET', url: '/access-token/create' });
@@ -147,10 +147,7 @@ describe('demo tokens', () => {
     const scopeInputs = $('input[name="scope"]');
     expect(scopeInputs).toHaveLength(14);
 
-    for (const name of Object.keys(LegacyDefaultScope())) {
-      expect($(`input[name="scope"][value="${name}"]`).is(':checked')).toBe(true);
-    }
-    expect($('input[name="scope"][value="write:wiki"]').is(':checked')).toBe(false);
+    expect(scopeInputs.is(':checked')).toBe(false);
   });
 
   test('stores the selected scopes', async () => {

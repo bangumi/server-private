@@ -161,11 +161,9 @@ export function setup(app: App) {
     { preHandler: [redirectIfNotLogin], schema: { hide: true } },
     async (req, reply) => {
       const csrfToken = await csrf.newToken(req, reply);
-      const defaultScopes = new Set(Object.keys(LegacyDefaultScope()));
       const scopes = Object.entries(ScopeDescription).map(([name, description]) => ({
         name,
         description,
-        checked: defaultScopes.has(name),
       }));
 
       reply.header('Cache-Control', 'no-store');
