@@ -156,22 +156,24 @@ describe('subject collection', () => {
       expect(created.statusCode).toBe(200);
       const send = vi.spyOn(producer, 'send');
 
-      for (const { body, collect, rate10 } of [
+      for (const { body, collect, hasComment, rate10 } of [
         {
           body: { type: CollectionType.Collect },
           collect: { type: CollectionType.Collect, rate: 10, comment },
+          hasComment: 1,
           rate10: 169,
         },
         {
           body: { type: CollectionType.Doing, rate: 0, comment: '' },
           collect: { type: CollectionType.Doing, rate: 0, comment: '' },
+          hasComment: 0,
           rate10: 168,
         },
       ]) {
         send.mockClear();
         const res = await app.inject({ method: 'put', url, body });
         expect(res.statusCode).toBe(200);
-        expect(await getSubjectInterest()).toMatchObject(collect);
+        expect(await getSubjectInterest()).toMatchObject({ ...collect, hasComment });
         const [subjectFields] = await db
           .select({ rate10: schema.chiiSubjectFields.rate10 })
           .from(schema.chiiSubjectFields)

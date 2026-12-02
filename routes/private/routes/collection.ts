@@ -449,6 +449,10 @@ export async function setup(app: App) {
           if (comment !== undefined) {
             toUpdate.comment = comment;
           }
+          const hasComment = (comment ?? interest.comment) ? 1 : 0;
+          if (interest.hasComment !== hasComment) {
+            toUpdate.hasComment = hasComment;
+          }
           if (oldPrivacy !== privacy) {
             toUpdate.privacy = privacy;
           }
