@@ -123,6 +123,13 @@ export const schema = Obj({
     env: 'KAFKA_JS_MQ_GROUP_ID',
   }),
 
+  /** Producer 等待投递回执的上限，超时后 `send()` 失败 */
+  kafkaDeliveryTimeoutMs: t.Integer({
+    default: 3000,
+    minimum: 1,
+    env: 'KAFKA_DELIVERY_TIMEOUT_MS',
+  }),
+
   meilisearch: Obj({
     url: t.String({ default: 'http://127.0.0.1:7700/', env: 'MEILISEARCH_URL' }),
     key: t.String({ default: 'meilisearch-api-key', env: 'MEILISEARCH_KEY' }),
