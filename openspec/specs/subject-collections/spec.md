@@ -51,7 +51,7 @@
 
 ### Requirement: 评价文本清理与长度上限
 
-当请求包含 `comment` 时，接口 SHALL 依次执行 NFC 规范化、去除首尾空白、不可见字符检查、长度检查：包含 `U+061C`、`U+200B`–`U+200F`、`U+202A`–`U+202E`、`U+2066`–`U+2069` 或 `U+FEFF` 时返回 400 `BAD_REQUEST`；清理后的评价按 Unicode code point 计数，超过 380 时返回 400。空字符串是合法输入，表示清空评价；省略 `comment` 时保留原值。`interest_has_comment` SHALL 始终与写入后的有效评价保持一致：新建收藏和每次更新都按最终评价是否为空写入 1 或 0。
+当请求包含 `comment` 时，接口 SHALL 依次执行 NFC 规范化、去除首尾空白、不可见字符检查、长度检查：包含 `U+061C`、`U+200B`–`U+200F`、`U+202A`–`U+202E`、`U+2066`–`U+2069` 或 `U+FEFF` 时返回 400 `BAD_REQUEST`；清理后的评价按 Unicode code point 计数，超过 380 时返回 400。空字符串是合法输入，表示清空评价；省略 `comment` 时保留原值。`interest_has_comment` SHALL 与写入后的评价保持一致：新建收藏时按评价是否为空写入 1 或 0；更新时提供 `comment` 则同步更新，省略 `comment` 时保持不变。
 
 #### Scenario: 不可见字符
 
@@ -81,7 +81,7 @@
 #### Scenario: 省略评价
 
 - **WHEN** 更新请求不包含 `comment`
-- **THEN** 数据库中的评价保持不变，`interest_has_comment` 仍与现有评价一致
+- **THEN** 数据库中的评价和 `interest_has_comment` 都保持不变
 
 ### Requirement: 可见性与屏蔽状态
 
