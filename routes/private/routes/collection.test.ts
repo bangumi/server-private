@@ -29,6 +29,7 @@ async function resetSubjectInterest() {
   await db
     .update(schema.chiiSubjects)
     .set({
+      wish: 1159,
       collect: 4534,
       doing: 215,
     })
@@ -182,6 +183,36 @@ describe('subject collection', () => {
           message: { collect },
         });
       }
+    });
+
+    test('should clear the rating when switching to wish', async () => {
+      const created = await app.inject({
+        method: 'put',
+        url,
+        body: { type: CollectionType.Doing, rate: 10 },
+      });
+      expect(created.statusCode).toBe(200);
+      const send = vi.spyOn(producer, 'send');
+
+      const res = await app.inject({
+        method: 'put',
+        url,
+        body: { type: CollectionType.Wish },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(await getSubjectInterest()).toMatchObject({
+        type: CollectionType.Wish,
+        rate: 0,
+      });
+      const [subjectFields] = await db
+        .select({ rate10: schema.chiiSubjectFields.rate10 })
+        .from(schema.chiiSubjectFields)
+        .where(op.eq(schema.chiiSubjectFields.id, 12));
+      expect(subjectFields?.rate10).toBe(168);
+      expect(JSON.parse(send.mock.lastCall?.[2] ?? 'null')).toMatchObject({
+        op: 'subject',
+        message: { collect: { type: CollectionType.Wish, rate: 0 } },
+      });
     });
 
     test('should keep a blocked collection from becoming public without changing its comment', async () => {

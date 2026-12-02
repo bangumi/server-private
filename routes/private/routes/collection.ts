@@ -415,7 +415,9 @@ export async function setup(app: App) {
           )
           .limit(1);
         const oldRate = interest?.rate ?? 0;
-        const nextRate = rate ?? oldRate;
+        const nextType = type ?? interest?.type;
+        // 想看没有评分，切换类型时清空已有评分
+        const nextRate = nextType === CollectionType.Wish ? 0 : (rate ?? oldRate);
         if (interest) {
           interestID = interest.id;
           const oldType = interest.type;
