@@ -25,6 +25,8 @@ class Producer {
 
     const producer = kafka.producer({
       'bootstrap.servers': config.kafkaBrokers,
+      // 等待投递回执的上限，避免 kafka 不可用时 HTTP 请求一直挂在这里
+      'message.timeout.ms': config.kafkaDeliveryTimeoutMs,
     });
     await producer.connect();
     this.producer = producer;
