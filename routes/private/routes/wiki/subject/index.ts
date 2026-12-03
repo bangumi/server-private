@@ -1575,6 +1575,19 @@ export async function setup(app: App) {
           }
         }
 
+        const changedPersonIDs = [
+          ...new Set([...newRelationEdit, ...existingRelationEdit].map((r) => r.person.id)),
+        ];
+        if (changedPersonIDs.length > 0) {
+          const changedPersons = await txn
+            .select({ id: schema.chiiPersons.id, lock: schema.chiiPersons.lock })
+            .from(schema.chiiPersons)
+            .where(op.inArray(schema.chiiPersons.id, changedPersonIDs));
+          if (changedPersons.some((p) => p.lock)) {
+            throw new LockedError();
+          }
+        }
+
         if (deleteRelationEdit.length > 0) {
           const deleteConditions = deleteRelationEdit.map((r) => {
             const condition = op.and(

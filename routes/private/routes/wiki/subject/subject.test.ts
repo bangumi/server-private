@@ -803,6 +803,26 @@ test('should update subject-person relations', async () => {
   expect(afterAddReverse.json()).toMatchSnapshot();
 });
 
+test('should reject locked person relation', async () => {
+  const res = await editorApp.inject({
+    url: '/subjects/4/persons',
+    method: 'put',
+    payload: {
+      commitMessage: 'update relations',
+      relations: [
+        {
+          person: {
+            id: 9,
+          },
+          position: 1001,
+        },
+      ],
+    },
+  });
+
+  expect(res.statusCode).toBe(403);
+});
+
 test('should handle invalid person relation type', async () => {
   const payload = {
     commitMessage: 'update relations',

@@ -1432,9 +1432,20 @@ export async function setup(app: App) {
         throw new NotAllowedError('edit subject');
       }
 
-      const person = await fetcher.fetchSlimPersonByID(personID, true);
-      if (!person) {
+      const [person] = await db
+        .select({
+          ban: schema.chiiPersons.ban,
+          lock: schema.chiiPersons.lock,
+          redirect: schema.chiiPersons.redirect,
+        })
+        .from(schema.chiiPersons)
+        .where(op.eq(schema.chiiPersons.id, personID))
+        .limit(1);
+      if (!person || person.ban === 1) {
         throw new NotFoundError(`person ${personID}`);
+      }
+      if (person.lock || person.redirect) {
+        throw new LockedError();
       }
       const positions = relationEdits.map((r) => r.position);
       const invalidPositions = positions.filter((p) => !findSubjectStaffPosition(subjectType, p));

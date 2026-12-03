@@ -475,16 +475,16 @@ test('should update person-subject relations', async () => {
   const app = adminApp;
 
   const res = await app.inject({
-    url: '/persons/9/subjects?type=1',
+    url: '/persons/8/subjects?type=1',
     method: 'put',
     payload,
   });
 
   expect(res.statusCode).toBe(200);
-  const afterEdit = await app.inject('/persons/9/subjects?type=1');
+  const afterEdit = await app.inject('/persons/8/subjects?type=1');
   expect(afterEdit.json()).toMatchSnapshot();
 
-  const history = await app.inject('/persons/9/subjects/history-summary');
+  const history = await app.inject('/persons/8/subjects/history-summary');
   const revisionID = history.json().data[0]?.id;
   expect(revisionID).toBeDefined();
 
@@ -498,14 +498,24 @@ test('should update person-subject relations', async () => {
   const subjectApp = createTestServer();
   await subjectApp.register(setupSubject);
 
-  const afterDeleteReverse = await subjectApp.inject('/subjects/22273/persons');
-  expect(afterDeleteReverse.json()).toMatchSnapshot();
-
   const afterEditReverse = await subjectApp.inject('/subjects/22267/persons');
   expect(afterEditReverse.json()).toMatchSnapshot();
 
   const afterAddReverse = await subjectApp.inject('/subjects/10/persons');
   expect(afterAddReverse.json()).toMatchSnapshot();
+});
+
+test('should reject editing locked person relations', async () => {
+  const res = await adminApp.inject({
+    url: '/persons/9/subjects?type=1',
+    method: 'put',
+    payload: {
+      commitMessage: 'update relations',
+      relations: [],
+    },
+  });
+
+  expect(res.statusCode).toBe(403);
 });
 
 test('should reject duplicated person-subject relations', async () => {
@@ -516,7 +526,7 @@ test('should reject duplicated person-subject relations', async () => {
     position: 2002,
   };
   const res = await adminApp.inject({
-    url: '/persons/9/subjects?type=1',
+    url: '/persons/8/subjects?type=1',
     method: 'put',
     payload: {
       commitMessage: 'update relations',
@@ -542,7 +552,7 @@ test('should handle invalid subject relation type', async () => {
   const app = adminApp;
 
   const res = await app.inject({
-    url: '/persons/9/subjects?type=1',
+    url: '/persons/8/subjects?type=1',
     method: 'put',
     payload,
   });
@@ -573,7 +583,7 @@ test('should handle wrong subject type', async () => {
   const app = adminApp;
 
   const res = await app.inject({
-    url: '/persons/9/subjects?type=1',
+    url: '/persons/8/subjects?type=1',
     method: 'put',
     payload,
   });
