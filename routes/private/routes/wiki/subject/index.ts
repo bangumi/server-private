@@ -1471,14 +1471,33 @@ export async function setup(app: App) {
         throw new NotAllowedError('edit subject');
       }
 
-      const subject = await fetcher.fetchSlimSubjectByID(subjectID, true);
-      if (!subject) {
+      const [subject] = await db
+        .select({
+          type: schema.chiiSubjects.typeID,
+          ban: schema.chiiSubjects.ban,
+          redirect: schema.chiiSubjectFields.redirect,
+        })
+        .from(schema.chiiSubjects)
+        .innerJoin(
+          schema.chiiSubjectFields,
+          op.eq(schema.chiiSubjectFields.id, schema.chiiSubjects.id),
+        )
+        .where(op.eq(schema.chiiSubjects.id, subjectID))
+        .limit(1);
+      if (!subject || subject.ban === 1) {
         throw new NotFoundError(`subject ${subjectID}`);
+      }
+      if (subject.ban !== 0 || subject.redirect) {
+        throw new LockedError();
       }
       const positions = relationEdits.map((r) => r.position);
       const invalidPositions = positions.filter((p) => !findSubjectStaffPosition(subject.type, p));
       if (invalidPositions.length > 0) {
         throw new BadRequestError(`position ${invalidPositions.join(', ')} is not valid`);
+      }
+      const relationKeys = relationEdits.map((r) => `${r.person.id}|${r.position}`);
+      if (relationKeys.length !== new Set(relationKeys).size) {
+        throw new BadRequestError('relations are not unique');
       }
 
       let finalAuthorID = auth.userID;
@@ -1487,6 +1506,10 @@ export async function setup(app: App) {
           throw new BadRequestError(`user ${authorID} does not exists`);
         }
         finalAuthorID = authorID;
+      }
+
+      if (adminToken !== config.admin_token) {
+        await rateLimit(LimitAction.Wiki, auth.userID);
       }
 
       await db.transaction(async (txn) => {
@@ -1502,7 +1525,7 @@ export async function setup(app: App) {
           appearEps: d.appearEps,
         }));
 
-        if (expectedRevision?.length) {
+        if (expectedRevision !== undefined) {
           const oldMap = new Map(
             oldRelations.map((old) => [`${old.person.id}|${old.position}`, old]),
           );

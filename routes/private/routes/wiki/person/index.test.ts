@@ -484,6 +484,17 @@ test('should update person-subject relations', async () => {
   const afterEdit = await app.inject('/persons/9/subjects?type=1');
   expect(afterEdit.json()).toMatchSnapshot();
 
+  const history = await app.inject('/persons/9/subjects/history-summary');
+  const revisionID = history.json().data[0]?.id;
+  expect(revisionID).toBeDefined();
+
+  const revision = await app.inject(`/persons/-/subjects/revisions/${revisionID}`);
+  expect(revision.statusCode).toBe(200);
+  expect(revision.json()).toMatchObject([
+    { subject: { id: 22267 }, position: 2001 },
+    { subject: { id: 10 }, position: 2002 },
+  ]);
+
   const subjectApp = createTestServer();
   await subjectApp.register(setupSubject);
 
@@ -495,6 +506,25 @@ test('should update person-subject relations', async () => {
 
   const afterAddReverse = await subjectApp.inject('/subjects/10/persons');
   expect(afterAddReverse.json()).toMatchSnapshot();
+});
+
+test('should reject duplicated person-subject relations', async () => {
+  const relation = {
+    subject: {
+      id: 10,
+    },
+    position: 2002,
+  };
+  const res = await adminApp.inject({
+    url: '/persons/9/subjects?type=1',
+    method: 'put',
+    payload: {
+      commitMessage: 'update relations',
+      relations: [relation, relation],
+    },
+  });
+
+  expect(res.statusCode).toBe(400);
 });
 
 test('should handle invalid subject relation type', async () => {

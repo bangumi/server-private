@@ -1441,6 +1441,10 @@ export async function setup(app: App) {
       if (invalidPositions.length > 0) {
         throw new BadRequestError(`position ${invalidPositions.join(', ')} is not valid`);
       }
+      const relationKeys = relationEdits.map((r) => `${r.subject.id}|${r.position}`);
+      if (relationKeys.length !== new Set(relationKeys).size) {
+        throw new BadRequestError('relations are not unique');
+      }
 
       let finalAuthorID = auth.userID;
       if (authorID !== undefined) {
@@ -1448,6 +1452,10 @@ export async function setup(app: App) {
           throw new BadRequestError(`user ${authorID} does not exists`);
         }
         finalAuthorID = authorID;
+      }
+
+      if (adminToken !== config.admin_token) {
+        await rateLimit(LimitAction.Wiki, auth.userID);
       }
 
       await db.transaction(async (txn) => {
@@ -1468,7 +1476,7 @@ export async function setup(app: App) {
           appearEps: d.appearEps,
         }));
 
-        if (expectedRevision?.length) {
+        if (expectedRevision !== undefined) {
           const oldMap = new Map(
             oldRelations.map((old) => [`${old.subject.id}|${old.position}`, old]),
           );
@@ -1590,7 +1598,7 @@ export async function setup(app: App) {
         );
         await createRevision(txn, {
           mid: personID,
-          type: RevType.subjectPersonRelation,
+          type: RevType.personSubjectRelation,
           rev: relationEdits.map((r) => ({
             subject_id: r.subject.id,
             prsn_id: personID,
