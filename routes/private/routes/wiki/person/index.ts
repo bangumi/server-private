@@ -24,6 +24,7 @@ import { createRevision } from '@app/lib/rev/common.ts';
 import type { IPersonRev, IPersonSubjectRev } from '@app/lib/rev/type.ts';
 import {
   CharacterRev,
+  LegacyPersonRev,
   PersonCastRev,
   PersonRev,
   PersonSubjectRev,
@@ -176,7 +177,7 @@ export async function setup(app: App) {
         params: t.Object({
           personID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(res.PersonWikiInfo),
           401: res.Ref(res.Error, {
@@ -227,7 +228,7 @@ export async function setup(app: App) {
         tags: [Tag.Wiki],
         operationId: 'postPersonInfo',
         summary: '创建人物',
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         body: t.Object({
           person: req.PersonCreate,
           authorID: t.Optional(
@@ -437,7 +438,7 @@ export async function setup(app: App) {
         params: t.Object({
           personID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         body: t.Object(
           {
             commitMessage: t.String({ minLength: 1 }),
@@ -639,7 +640,7 @@ export async function setup(app: App) {
         params: t.Object({
           personID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         body: t.Object(
           {
             img: t.String({
@@ -786,7 +787,7 @@ export async function setup(app: App) {
           ),
           offset: t.Optional(t.Integer({ default: 0, minimum: 0, description: 'min 0' })),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.PagedRevisionHistory,
         },
@@ -848,7 +849,7 @@ export async function setup(app: App) {
         params: t.Object({
           revisionID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(res.PersonRevisionWikiInfo),
           404: res.Ref(res.Error, {
@@ -863,7 +864,7 @@ export async function setup(app: App) {
         .from(schema.chiiRevHistory)
         .where(op.eq(schema.chiiRevHistory.revId, revisionID))
         .limit(1);
-      if (!r || !(PersonEditTypes as unknown as number[]).includes(r.revType)) {
+      if (!r || r.revType !== RevType.personEdit) {
         throw new NotFoundError(`revision ${revisionID}`);
       }
 
@@ -877,18 +878,34 @@ export async function setup(app: App) {
       }
 
       const revRecord = await deserializeRevText(revText.revText);
-      let revContentRaw = revRecord[revisionID];
-      // 历史遗留问题，仅修改肖像时为 ICharacterRev
+      const revContentRaw = revRecord[revisionID];
+
+      if (
+        !Value.Check(PersonRev, revContentRaw) &&
+        !Value.Check(CharacterRev, revContentRaw) &&
+        !Value.Check(LegacyPersonRev, revContentRaw)
+      ) {
+        throw new NotFoundError(`revision ${revisionID}`);
+      }
+
+      let raw: Record<string, unknown>;
       if (Value.Check(CharacterRev, revContentRaw)) {
-        revContentRaw = {
+        raw = {
           prsn_name: revContentRaw.crt_name,
           prsn_infobox: revContentRaw.crt_infobox,
           prsn_summary: revContentRaw.crt_summary,
           profession: {},
           extra: revContentRaw.extra,
         };
+      } else {
+        raw = revContentRaw;
       }
-      const revContent = parseConvertedValue(PersonRev, revContentRaw);
+
+      if (Array.isArray(raw.extra)) {
+        raw = { ...raw, extra: {} };
+      }
+
+      const revContent = parseConvertedValue(PersonRev, raw);
 
       return {
         name: revContent.prsn_name,
@@ -918,7 +935,7 @@ export async function setup(app: App) {
           ),
           offset: t.Optional(t.Integer({ default: 0, minimum: 0, description: 'min 0' })),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.PagedRevisionHistory,
         },
@@ -980,7 +997,7 @@ export async function setup(app: App) {
         params: t.Object({
           revisionID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(PersonSubjectRevisionWikiInfo),
           404: res.Ref(res.Error, {
@@ -1074,7 +1091,7 @@ export async function setup(app: App) {
           ),
           offset: t.Optional(t.Integer({ default: 0, minimum: 0, description: 'min 0' })),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.PagedRevisionHistory,
         },
@@ -1136,7 +1153,7 @@ export async function setup(app: App) {
         params: t.Object({
           revisionID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(PersonCastRevisionWikiInfo),
           404: res.Ref(res.Error, {
@@ -1240,7 +1257,7 @@ export async function setup(app: App) {
           ),
           offset: t.Optional(t.Integer({ default: 0, minimum: 0, description: 'min 0' })),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: PagedUserPersonContribution,
           404: res.Ref(res.Error, {
@@ -1311,7 +1328,7 @@ export async function setup(app: App) {
         querystring: t.Object({
           type: req.Ref(req.SubjectType),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(PersonSubjectWikiInfo),
           404: res.Ref(res.Error, {
@@ -1388,7 +1405,7 @@ export async function setup(app: App) {
             }),
           ),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         response: {
           200: t.Null(),
           404: res.Ref(res.Error, {
@@ -1514,21 +1531,19 @@ export async function setup(app: App) {
           await txn.delete(schema.chiiPersonSubjects).where(op.or(...deleteConditions));
         }
 
-        if (existingRelationEdit.length > 0) {
-          for (const r of existingRelationEdit) {
-            await txn
-              .update(schema.chiiPersonSubjects)
-              .set({
-                appearEps: r.appearEps,
-              })
-              .where(
-                op.and(
-                  op.eq(schema.chiiPersonSubjects.personID, personID),
-                  op.eq(schema.chiiPersonSubjects.subjectID, r.subject.id),
-                  op.eq(schema.chiiPersonSubjects.position, r.position),
-                ),
-              );
-          }
+        for (const r of existingRelationEdit) {
+          await txn
+            .update(schema.chiiPersonSubjects)
+            .set({
+              appearEps: r.appearEps,
+            })
+            .where(
+              op.and(
+                op.eq(schema.chiiPersonSubjects.personID, personID),
+                op.eq(schema.chiiPersonSubjects.subjectID, r.subject.id),
+                op.eq(schema.chiiPersonSubjects.position, r.position),
+              ),
+            );
         }
 
         if (newRelationEdit.length > 0) {

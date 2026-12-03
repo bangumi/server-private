@@ -2,7 +2,7 @@ import Cookie from '@fastify/cookie';
 import { createError } from '@fastify/error';
 import formBody from '@fastify/formbody';
 import { sql } from 'drizzle-orm';
-import type { FastifySchema } from 'fastify';
+import type { onRequestHookHandler } from 'fastify';
 import { StatusCodes } from 'http-status-codes';
 import { DateTime, Duration } from 'luxon';
 import type { Static } from 'typebox';
@@ -11,15 +11,21 @@ import t from 'typebox';
 import { db, op, schema } from '@app/drizzle';
 import { NeedLoginError } from '@app/lib/auth/index.ts';
 import { cookiesPluginOption } from '@app/lib/auth/session.ts';
-import config, { redisOauthPrefix } from '@app/lib/config.ts';
+import config, { developing, redisOauthPrefix } from '@app/lib/config.ts';
+import { CSRF } from '@app/lib/csrf.ts';
 import { BadRequestError } from '@app/lib/error.ts';
 import redis from '@app/lib/redis.ts';
-import { EpochDefaultScope, type IScope, Scope, scopeMessage } from '@app/lib/scope.ts';
+import {
+  parseClientScopeColumn,
+  parseScopeColumn,
+  scopeColumnValue,
+  scopeMessage,
+} from '@app/lib/scope.ts';
 import * as fetcher from '@app/lib/types/fetcher.ts';
 import { fetchUserX } from '@app/lib/user/utils.ts';
 import { randomBase64url } from '@app/lib/utils/index.ts';
 import { Auth } from '@app/routes/hooks/pre-handler.ts';
-import type { App, Reply, Request } from '@app/routes/type.ts';
+import type { App } from '@app/routes/type.ts';
 
 // valid in 2 weeks
 const ACCESS_TOKEN_TTL_SECONDS = 1209600;
@@ -125,57 +131,33 @@ export async function setup(app: App) {
   await app.register(userOauthRoutes);
 }
 
-class CSRF {
-  async newToken(req: Request<FastifySchema>, reply: Reply<FastifySchema>): Promise<string> {
-    const currentSignedCsrfSecretCookie = req.cookies['csrf-secret'];
-    if (currentSignedCsrfSecretCookie) {
-      const r = req.unsignCookie(currentSignedCsrfSecretCookie);
-      if (r.valid) {
-        return currentSignedCsrfSecretCookie;
-      }
-    }
-
-    const token = req.auth.userID.toString() + ':' + (await randomBase64url(30));
-    const v = reply.signCookie(token);
-    reply.cookie('csrf-secret', v, { httpOnly: true, secure: true });
-    return v;
-  }
-
-  verifyToken(token: string, req: Request<FastifySchema>): boolean {
-    if (token !== req.cookies['csrf-secret']) {
-      return false;
-    }
-
-    const r = req.unsignCookie(token);
-    if (!r.valid) {
-      return false;
-    }
-
-    return r.value.startsWith(req.auth.userID.toString() + ':');
-  }
-}
-
-function parseScope(scope: string): Required<keyof IScope>[] {
-  if (!scope) {
-    return Object.keys(EpochDefaultScope()) as (keyof IScope)[];
-  }
-
-  return scope
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .map((s) => {
-      if (!(s in Scope.properties)) {
-        throw new Error(`invalid scope: ${JSON.stringify(s)}`);
-      }
-      return s;
-    }) as (keyof IScope)[];
-}
-
 interface ReqInfo {
   userID: string;
   scope: string[];
 }
+
+const requireAuthorizationNavigation: onRequestHookHandler = (req, reply, done) => {
+  if (developing) {
+    done();
+    return;
+  }
+
+  reply.header('Content-Security-Policy', "frame-ancestors 'none'");
+  reply.header('Cache-Control', 'no-store');
+
+  // Older clients may omit Fetch Metadata headers.
+  const mode = req.headers['sec-fetch-mode'];
+  const dest = req.headers['sec-fetch-dest'];
+  if ((mode !== undefined && mode !== 'navigate') || (dest !== undefined && dest !== 'document')) {
+    reply
+      .code(StatusCodes.FORBIDDEN)
+      .type('text/plain; charset=utf-8')
+      .send('OAuth authorization requires a top-level navigation.');
+    return;
+  }
+
+  done();
+};
 
 // export for testing
 // eslint-disable-next-line @typescript-eslint/require-await
@@ -185,6 +167,7 @@ export async function userOauthRoutes(app: App) {
   app.get(
     '/authorize',
     {
+      onRequest: requireAuthorizationNavigation,
       schema: {
         hide: true,
         querystring: t.Object({
@@ -193,7 +176,7 @@ export async function userOauthRoutes(app: App) {
           redirect_uri: t.Optional(t.String()),
           scope: t.String({
             default: '',
-            description: "only works with new oauth authorization, won't work in refresh request",
+            description: "ignored; the client's configured scope is used",
           }),
           state: t.Optional(t.String()),
         }),
@@ -251,7 +234,7 @@ export async function userOauthRoutes(app: App) {
         });
       }
 
-      const scope = parseScope(req.query.scope);
+      const scope = parseClientScopeColumn(client.scope);
 
       const csrfToken = await csrf.newToken(req, reply);
 
@@ -262,7 +245,6 @@ export async function userOauthRoutes(app: App) {
         client,
         creator,
         state: req.query.state,
-        scope: req.query.scope,
         scopes: scopeMessage(scope),
       });
     },
@@ -271,13 +253,17 @@ export async function userOauthRoutes(app: App) {
   app.post(
     '/authorize',
     {
+      onRequest: requireAuthorizationNavigation,
       schema: {
         hide: true,
         body: t.Object({
           csrf_token: t.String(),
           client_id: t.String(),
           redirect_uri: t.String(),
-          scope: t.String({ default: '' }),
+          scope: t.String({
+            default: '',
+            description: "ignored; the client's configured scope is used",
+          }),
           state: t.Optional(t.String({})),
         }),
       },
@@ -300,7 +286,7 @@ export async function userOauthRoutes(app: App) {
         throw new AppNonexistenceError();
       }
 
-      const scope = parseScope(req.body.scope);
+      const scope = parseClientScopeColumn(client.scope);
 
       if (client.redirectUri !== req.body.redirect_uri) {
         throw new RedirectUriMismatchError();
@@ -410,7 +396,7 @@ async function tokenFromCode(req: {
     created_at: now.toISOString(),
   } satisfies TokenInfo);
 
-  const rawScope = JSON.stringify(scope);
+  const rawScope = scopeColumnValue(scope);
 
   const token: typeof schema.chiiAccessToken.$inferInsert = {
     type: TokenType.AccessToken,
@@ -445,6 +431,7 @@ async function tokenFromCode(req: {
     token_type: 'Bearer',
     refresh_token: refresh.refreshToken,
     user_id: userID,
+    scope: scope.join(' '),
   };
 }
 
@@ -456,7 +443,7 @@ async function tokenFromRefresh(req: {
 }): Promise<ITokenResponse> {
   const now = DateTime.now();
 
-  const [accessToken, refreshToken, userID] = await db.transaction(async (t) => {
+  const [accessToken, refreshToken, userID, scopeColumn] = await db.transaction(async (t) => {
     const [refresh] = await t
       .select()
       .from(schema.chiiOAuthRefreshToken)
@@ -517,8 +504,10 @@ async function tokenFromRefresh(req: {
       .set({ expiredAt: now.toJSDate() })
       .where(sql`refresh_token = ${req.refreshToken} collate utf8mb4_bin`);
 
-    return [token.accessToken, newRefresh.refreshToken, refresh.userID];
+    return [token.accessToken, newRefresh.refreshToken, refresh.userID, refresh.scope];
   });
+
+  const scope = parseScopeColumn(scopeColumn);
 
   return {
     access_token: accessToken,
@@ -526,5 +515,6 @@ async function tokenFromRefresh(req: {
     token_type: 'Bearer',
     refresh_token: refreshToken,
     user_id: userID,
+    scope: scope.join(' '),
   };
 }

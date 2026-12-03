@@ -56,7 +56,7 @@ export async function setup(app: App) {
         summary: '获取好友最近的条目收藏',
         operationId: 'getFriendsSubjectCollections',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:collection'] }],
         querystring: t.Object({
           subjectType: req.Ref(req.SubjectType),
           limit: t.Optional(
@@ -138,7 +138,7 @@ export async function setup(app: App) {
         summary: '获取当前用户的条目收藏',
         operationId: 'getMySubjectCollections',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:collection'] }],
         querystring: t.Object({
           subjectType: t.Optional(req.Ref(req.SubjectType)),
           type: t.Optional(req.Ref(req.CollectionType)),
@@ -219,7 +219,7 @@ export async function setup(app: App) {
         summary: '更新条目进度',
         operationId: 'updateSubjectProgress',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -338,7 +338,7 @@ export async function setup(app: App) {
         summary: '新增或修改条目收藏',
         operationId: 'updateSubjectCollection',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -372,16 +372,19 @@ export async function setup(app: App) {
         if (comment.length > 380) {
           throw new BadRequestError('comment too long');
         }
-        if (dam.needReview(comment) || auth.permission.ban_post) {
-          privacy = CollectionPrivacy.Ban;
-        }
+      }
+      if (
+        auth.permission.ban_subject_interest ||
+        (comment && (dam.needReview(comment) || auth.permission.ban_post))
+      ) {
+        privacy = CollectionPrivacy.Ban;
       }
 
       await rateLimit(LimitAction.Subject, auth.userID);
 
       let needTimeline = false;
       let interestID = 0;
-      await db.transaction(async (t) => {
+      const timelineValues = await db.transaction(async (t) => {
         if (tags !== undefined) {
           tags = await insertUserTags(
             t,
@@ -401,7 +404,6 @@ export async function setup(app: App) {
         if (!subject) {
           throw new UnexpectedNotFoundError(`subject ${subjectID}`);
         }
-        let needUpdateRate = false;
         const [interest] = await t
           .select()
           .from(schema.chiiSubjectInterests)
@@ -412,16 +414,19 @@ export async function setup(app: App) {
             ),
           )
           .limit(1);
-        let oldRate = 0;
-        if (rate === undefined) {
-          rate = 0;
-        }
+        const oldRate = interest?.rate ?? 0;
+        const nextType = type ?? interest?.type;
+        // 想看没有评分，切换类型时清空已有评分
+        const nextRate = nextType === CollectionType.Wish ? 0 : (rate ?? oldRate);
         if (interest) {
           interestID = interest.id;
-          oldRate = interest.rate;
           const oldType = interest.type;
           const oldPrivacy = interest.privacy;
-          if (privacy === undefined) {
+          // 未更新吐槽时，可见性设置不能解除已有的屏蔽。
+          if (
+            privacy === undefined ||
+            (comment === undefined && oldPrivacy === CollectionPrivacy.Ban)
+          ) {
             privacy = oldPrivacy;
           }
           const toUpdate: Partial<orm.ISubjectInterest> = {};
@@ -438,15 +443,14 @@ export async function setup(app: App) {
               await completeSubjectProgress(t, auth.userID, subject, toUpdate);
             }
           }
-          if (oldRate !== rate) {
-            needUpdateRate = true;
-            toUpdate.rate = rate;
+          if (oldRate !== nextRate) {
+            toUpdate.rate = nextRate;
           }
           if (comment !== undefined) {
             toUpdate.comment = comment;
+            toUpdate.hasComment = comment ? 1 : 0;
           }
           if (oldPrivacy !== privacy) {
-            needUpdateRate = true;
             toUpdate.privacy = privacy;
           }
           if (tags !== undefined) {
@@ -476,7 +480,7 @@ export async function setup(app: App) {
             uid: auth.userID,
             subjectID,
             subjectType: slimSubject.type,
-            rate,
+            rate: nextRate,
             type,
             hasComment: comment ? 1 : 0,
             comment: comment ?? '',
@@ -501,19 +505,15 @@ export async function setup(app: App) {
           const [result] = await t.insert(schema.chiiSubjectInterests).values(toInsert);
           interestID = result.insertId;
           needTimeline = true;
-          if (rate) {
-            needUpdateRate = true;
-          }
           if (type) {
             // 收藏计数＋1
             await updateSubjectCollectionCounts(t, subjectID, type);
           }
         }
 
-        // 更新评分
-        if (needUpdateRate) {
-          await updateSubjectRating(t, subjectID, oldRate, rate);
-        }
+        await updateSubjectRating(t, subjectID, oldRate, nextRate);
+
+        return { rate: nextRate, comment: comment ?? interest?.comment ?? '' };
       });
 
       // 插入时间线
@@ -527,8 +527,7 @@ export async function setup(app: App) {
           collect: {
             id: interestID,
             type,
-            rate: rate ?? 0,
-            comment: comment ?? '',
+            ...timelineValues,
           },
           createdAt: DateTime.now().toUnixInteger(),
           source: auth.source,
@@ -545,7 +544,7 @@ export async function setup(app: App) {
         summary: '更新章节进度',
         operationId: 'updateEpisodeProgress',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           episodeID: t.Integer(),
         }),
@@ -665,7 +664,7 @@ export async function setup(app: App) {
             createdAt: now,
             source: auth.source,
           });
-        } else {
+        } else if (type !== EpisodeCollectionStatus.None) {
           await AsyncTimelineWriter.progressEpisode({
             uid: auth.userID,
             subject: {
@@ -692,7 +691,7 @@ export async function setup(app: App) {
         summary: '获取当前用户的角色收藏',
         operationId: 'getMyCharacterCollections',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:collection'] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -756,7 +755,7 @@ export async function setup(app: App) {
         summary: '新增角色收藏',
         operationId: 'addCharacterCollection',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -826,7 +825,7 @@ export async function setup(app: App) {
         summary: '删除角色收藏',
         operationId: 'deleteCharacterCollection',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           characterID: t.Integer(),
         }),
@@ -883,7 +882,7 @@ export async function setup(app: App) {
         summary: '获取当前用户的人物收藏',
         operationId: 'getMyPersonCollections',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:collection'] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -941,7 +940,7 @@ export async function setup(app: App) {
         summary: '新增人物收藏',
         operationId: 'addPersonCollection',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -1011,7 +1010,7 @@ export async function setup(app: App) {
         summary: '删除人物收藏',
         operationId: 'deletePersonCollection',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -1068,7 +1067,7 @@ export async function setup(app: App) {
         summary: '获取当前用户的目录收藏',
         operationId: 'getMyIndexCollections',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:collection'] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -1123,7 +1122,7 @@ export async function setup(app: App) {
         summary: '新增目录收藏',
         operationId: 'addIndexCollection',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           indexID: t.Integer(),
         }),
@@ -1180,7 +1179,7 @@ export async function setup(app: App) {
         summary: '删除目录收藏',
         operationId: 'deleteIndexCollection',
         tags: [Tag.Collection],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           indexID: t.Integer(),
         }),

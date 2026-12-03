@@ -278,8 +278,7 @@ export function canViewNsfwSubject({
     showNsfwSubject &&
     canSetNsfwSubjectPreference({ userID, regTime, now }) &&
     !nsfwRestrictedUserIDs.has(userID) &&
-    !permission.ban_visit &&
-    !permission.user_ban
+    !permission.ban_visit
   );
 }
 
@@ -330,14 +329,12 @@ function toInteger(value: unknown): number | undefined {
     return value;
   }
 
-  if (typeof value === 'string') {
-    if (!/^-?\d+$/.test(value)) {
-      return;
-    }
-    const n = Number(value);
-    if (Number.isSafeInteger(n)) {
-      return n;
-    }
+  if (typeof value !== 'string' || !/^-?\d+$/.test(value)) {
+    return;
+  }
+  const n = Number(value);
+  if (Number.isSafeInteger(n)) {
+    return n;
   }
 }
 

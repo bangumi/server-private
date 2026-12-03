@@ -1,15 +1,14 @@
-import '@app/lib/sentry';
-
 import * as console from 'node:console';
 import * as crypto from 'node:crypto';
 import * as process from 'node:process';
 
-import * as Sentry from '@sentry/node';
+import { LogController } from 'fastify';
 
 import config, { production, stage } from '@app/lib/config.ts';
 import { producer } from '@app/lib/kafka.ts';
 import { logger } from '@app/lib/logger.ts';
 import { Subscriber } from '@app/lib/redis.ts';
+import { generateRequestId } from '@app/lib/request-id.ts';
 import { createServer } from '@app/lib/server.ts';
 import { initTimelineSubscriber } from '@app/lib/timeline/sse.ts';
 
@@ -22,20 +21,18 @@ async function main() {
 
   const server = await createServer({
     loggerInstance: logger.child({ name: 'fastify' }, { level: production ? 'warn' : 'info' }),
-    disableRequestLogging: process.env.ENABLE_REQUEST_LOGGING !== 'true',
+    logController: new LogController({
+      disableRequestLogging: process.env.ENABLE_REQUEST_LOGGING !== 'true',
+    }),
     genReqId:
       production || stage
         ? (req) => {
-            return (req.headers['x-request-id'] as string) ?? `dummy-prod-${crypto.randomUUID()}`;
+            return generateRequestId(req.headers);
           }
         : (): string => {
             return `dummy-${crypto.randomUUID()}`;
           },
   });
-
-  if (config.sentryDSN) {
-    Sentry.setupFastifyErrorHandler(server);
-  }
 
   server.addHook('onReady', async () => {
     await Promise.all([

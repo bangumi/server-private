@@ -31,7 +31,7 @@ export async function setup(app: App) {
         description: '发布日志（type 固定为 1 日志），可携带标签、关联条目与已上传图片',
         operationId: 'createBlogEntry',
         tags: [Tag.Blog],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         body: t.Intersect([req.Ref(req.CreateBlog), req.Ref(req.TurnstileToken)]),
         response: {
           200: t.Object({
@@ -123,7 +123,7 @@ export async function setup(app: App) {
         summary: '获取日志详情',
         operationId: 'getBlogEntry',
         tags: [Tag.Blog],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           entryID: t.Integer(),
         }),
@@ -157,7 +157,7 @@ export async function setup(app: App) {
         summary: '获取日志的关联条目',
         operationId: 'getBlogRelatedSubjects',
         tags: [Tag.Blog],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           entryID: t.Integer(),
         }),
@@ -200,7 +200,7 @@ export async function setup(app: App) {
         summary: '获取日志的图片',
         operationId: 'getBlogPhotos',
         tags: [Tag.Blog],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           entryID: t.Integer(),
         }),
@@ -250,7 +250,7 @@ export async function setup(app: App) {
         summary: '获取日志的吐槽箱',
         operationId: 'getBlogComments',
         tags: [Tag.Blog],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           entryID: t.Integer(),
         }),
@@ -278,7 +278,7 @@ export async function setup(app: App) {
         summary: '创建日志的吐槽',
         operationId: 'createBlogComment',
         tags: [Tag.Blog],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           entryID: t.Integer(),
         }),
@@ -308,7 +308,7 @@ export async function setup(app: App) {
         summary: '编辑日志的吐槽',
         operationId: 'updateBlogComment',
         tags: [Tag.Blog],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer(),
         }),
@@ -331,7 +331,7 @@ export async function setup(app: App) {
         summary: '删除日志的吐槽',
         operationId: 'deleteBlogComment',
         tags: [Tag.Blog],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer(),
         }),
@@ -354,7 +354,7 @@ export async function setup(app: App) {
         description: '编辑自己的日志，字段全可选；全部不传返回 400',
         operationId: 'updateBlogEntry',
         tags: [Tag.Blog],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           entryID: t.Integer(),
         }),

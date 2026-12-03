@@ -148,7 +148,7 @@ export async function setup(app: App) {
           '已登录时返回全部区块。各个区块独立计算，单个区块失败时返回空数据，不影响其他区块。',
         operationId: 'getHome',
         tags: [Tag.Home],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(HomeResponse),
         },

@@ -64,7 +64,7 @@ export async function setup(app: App) {
         summary: '获取人物',
         operationId: 'getPerson',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -108,7 +108,7 @@ export async function setup(app: App) {
         summary: '获取人物关联人物',
         operationId: 'getPersonRelations',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -174,7 +174,7 @@ export async function setup(app: App) {
         summary: '获取人物的参与作品',
         operationId: 'getPersonWorks',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -265,7 +265,7 @@ export async function setup(app: App) {
         summary: '获取人物的出演角色',
         operationId: 'getPersonCasts',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -360,7 +360,7 @@ export async function setup(app: App) {
         summary: '获取人物的收藏用户',
         operationId: 'getPersonCollects',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -417,7 +417,7 @@ export async function setup(app: App) {
         summary: '获取人物的吐槽箱',
         operationId: 'getPersonComments',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -442,7 +442,7 @@ export async function setup(app: App) {
         summary: '获取人物首页相册预览',
         operationId: 'getPersonPhotoPreview',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -477,7 +477,7 @@ export async function setup(app: App) {
         summary: '获取人物相册列表',
         operationId: 'getPersonPhotos',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -513,7 +513,7 @@ export async function setup(app: App) {
         summary: '获取人物相册图片',
         operationId: 'getPersonPhoto',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           personID: t.Integer(),
           photoID: t.Integer(),
@@ -537,7 +537,7 @@ export async function setup(app: App) {
         summary: '获取人物相册图片的评论',
         operationId: 'getPersonPhotoComments',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           personID: t.Integer(),
           photoID: t.Integer(),
@@ -562,7 +562,7 @@ export async function setup(app: App) {
         summary: '获取人物关联的目录',
         operationId: 'getPersonIndexes',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -629,7 +629,7 @@ export async function setup(app: App) {
         summary: '创建人物的吐槽',
         operationId: 'createPersonComment',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           personID: t.Integer(),
         }),
@@ -655,7 +655,7 @@ export async function setup(app: App) {
         summary: '创建人物相册图片的评论',
         operationId: 'createPersonPhotoComment',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           personID: t.Integer(),
           photoID: t.Integer(),
@@ -685,7 +685,7 @@ export async function setup(app: App) {
         summary: '编辑人物的吐槽',
         operationId: 'updatePersonComment',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer(),
         }),
@@ -708,7 +708,7 @@ export async function setup(app: App) {
         summary: '删除人物的吐槽',
         operationId: 'deletePersonComment',
         tags: [Tag.Person],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer(),
         }),

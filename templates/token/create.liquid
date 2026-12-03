@@ -16,6 +16,7 @@
 
     <div class='row'>
       <form>
+        <input type='hidden' name='csrf_token' value='{{ csrfToken }}'>
         <div class='mb-3'>
           <label for='tokenName' class='form-label'>名称</label>
           <input class='form-control' name='name' id='tokenName' required>
@@ -31,6 +32,24 @@
             <option value='365'>365天</option>
           </select>
         </div>
+        <fieldset class='mb-3'>
+          <legend class='form-label'>权限范围</legend>
+          {% for scope in scopes %}
+            <div class='form-check mb-2'>
+              <input
+                class='form-check-input'
+                type='checkbox'
+                name='scope'
+                value='{{ scope.name }}'
+                id='scope-{{ forloop.index }}'
+              >
+              <label class='form-check-label' for='scope-{{ forloop.index }}'>
+                {{ scope.description }}
+                <code class='text-secondary'>{{ scope.name }}</code>
+              </label>
+            </div>
+          {% endfor %}
+        </fieldset>
         <button type='submit' class='btn btn-primary'>Submit</button>
       </form>
     </div>
@@ -38,49 +57,57 @@
 
   <script>
     $(document).ready(function () {
+      function addMessage(message, kind) {
+        $('<li>')
+          .addClass('m-1 list-group-item')
+          .addClass(kind === 'error' ? 'list-group-item-danger' : 'list-group-item-success')
+          .text(message)
+          .appendTo('.error-details');
+      }
+
       // Wait until document is fully parsed
       $('form').on('submit', function (e) {
         e.preventDefault();
         $('.error-details').html('');
-        const data = {};
+        const data = { scope: [] };
 
-        Array.from($('form').serializeArray()).forEach(({ name, value }, index) => {
-          data[name] = value;
+        Array.from($('form').serializeArray()).forEach(({ name, value }) => {
+          if (name === 'scope') {
+            data.scope.push(value);
+          } else {
+            data[name] = value;
+          }
         });
 
         async function submit() {
           const res = await fetch('/demo/access-tokens', {
             method: 'post',
+            credentials: 'same-origin',
             headers: {
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
               name: data.name,
-              days: parseInt(data['days'], 10),
+              days: parseInt(data.days, 10),
+              scope: data.scope,
+              csrf_token: data.csrf_token,
             }),
           });
           if (res.status > 300) {
             const content = await res.text();
+            let message = content;
             try {
               const d = JSON.parse(content);
               console.log(d);
-              $('.error-details').prepend(
-                `<li class="m-1 list-group-item list-group-item-danger">${JSON.stringify(
-                  d.details,
-                )}</li>`,
-              );
+              message = d.message || JSON.stringify(d.details ?? d);
             } catch (e) {
-              $('.error-details').prepend(
-                `<li class="m-1 list-group-item list-group-item-danger">${content}</li>`,
-              );
+              // keep the raw response text
             }
+            addMessage(message, 'error');
           } else {
             const token = await res.json();
-            $('.error-details')
-              .append(`<li class="m-1 list-group-item list-group-item-success">${token}</li>`)
-              .append(
-                `<li class="m-1 list-group-item list-group-item-success">请复制token，不会再次显示</li>`,
-              );
+            addMessage(token, 'success');
+            addMessage('请复制token，不会再次显示', 'success');
           }
         }
 

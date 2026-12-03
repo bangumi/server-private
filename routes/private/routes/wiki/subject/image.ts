@@ -47,6 +47,7 @@ export function setup(app: App) {
       schema: {
         operationId: 'listSubjectCovers',
         tags: [Tag.Wiki],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['read:wiki'] }],
         params: t.Object({
           subjectID: t.Integer({ examples: [184017] }),
         }),
@@ -161,7 +162,7 @@ export function setup(app: App) {
         params: t.Object({
           subjectID: t.Integer(),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         response: {
           200: t.Object({}),
           401: res.Ref(res.Error),
@@ -249,7 +250,7 @@ export function setup(app: App) {
           subjectID: t.Integer({ minimum: 1 }),
           imageID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         response: {
           200: t.Object({}),
           401: res.Ref(res.Error),
@@ -304,7 +305,7 @@ export function setup(app: App) {
           subjectID: t.Integer({ minimum: 1 }),
           imageID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         response: {
           200: t.Object({}),
           401: res.Ref(res.Error),

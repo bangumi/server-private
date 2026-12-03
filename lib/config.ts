@@ -88,6 +88,11 @@ export const schema = Obj({
 
   siteUrl: t.String({ default: 'https://next.bgm.tv ', transform: ['trim'] }),
 
+  /** 日志等级，默认由 NODE_ENV 推导（production/stage 为 info，test 为 error，其余为 trace） */
+  logLevel: t.Optional(
+    t.Enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'silent'], { env: 'LOG_LEVEL' }),
+  ),
+
   cookie_secret_token: t.String({
     env: 'COOKIE_SECRET_TOKEN',
     description: 'hex encoded secret token for cookies',
@@ -108,11 +113,21 @@ export const schema = Obj({
 
   redisUri: t.String({ default: 'redis://127.0.0.1:3306/0', env: 'REDIS_URI' }),
 
+  /** 旧站 (bgm.tv PHP) 使用的 memcached，设置后才会在写操作后失效旧站缓存 */
+  memcachedServers: t.Optional(t.String({ env: 'MEMCACHED_SERVERS' })),
+
   kafkaBrokers: t.String({ default: '127.0.0.1:9092', env: 'KAFKA_BROKERS' }),
 
   kafkaJsMqGroupId: t.String({
     default: 'server-private',
     env: 'KAFKA_JS_MQ_GROUP_ID',
+  }),
+
+  /** Producer 等待投递回执的上限，超时后 `send()` 失败 */
+  kafkaDeliveryTimeoutMs: t.Integer({
+    default: 3000,
+    minimum: 1,
+    env: 'KAFKA_DELIVERY_TIMEOUT_MS',
   }),
 
   meilisearch: Obj({
@@ -148,8 +163,6 @@ export const schema = Obj({
     }),
     siteKey: t.String({ default: '1x00000000000000000000AA', env: 'TURNSTILE_SITE_KEY' }),
   }),
-
-  sentryDSN: t.Optional(t.String({ env: 'SENTRY_DSN' })),
 
   passkey: Obj({
     rpName: t.String({ default: 'Bangumi', env: 'PASSKEY_RP_NAME' }),
@@ -191,11 +204,13 @@ function readConfig(): Static<typeof schema> {
     }
 
     const envKey = (o as Record<string, string | undefined>).env;
-    if (envKey) {
-      const v = process.env[envKey];
-      if (v !== undefined) {
-        lo.set(config, keyPath, v);
-      }
+    if (!envKey) {
+      return;
+    }
+
+    const v = process.env[envKey];
+    if (v !== undefined) {
+      lo.set(config, keyPath, v);
     }
   }
 
@@ -218,22 +233,22 @@ export function validateConfig(config: unknown) {
 
   const valid = ajv.validate(schema, config);
 
-  if (!valid) {
-    const errorMessage =
-      ajv.errors
-        ?.map((x) => {
-          if (x.keyword === 'additionalProperties') {
-            return `$${x.instancePath}: ${x.message}: ${JSON.stringify(
-              x.params.additionalProperty,
-            )}`;
-          }
-
-          return '  ' + (x.instancePath + ': ' + (x.message ?? `wrong data type ${x.schemaPath}`));
-        })
-        .join('\n') ?? '';
-
-    throw new TypeError('failed to validate config file:\n' + errorMessage);
+  if (valid) {
+    return;
   }
+
+  const errorMessage =
+    ajv.errors
+      ?.map((x) => {
+        if (x.keyword === 'additionalProperties') {
+          return `$${x.instancePath}: ${x.message}: ${JSON.stringify(x.params.additionalProperty)}`;
+        }
+
+        return '  ' + (x.instancePath + ': ' + (x.message ?? `wrong data type ${x.schemaPath}`));
+      })
+      .join('\n') ?? '';
+
+  throw new TypeError('failed to validate config file:\n' + errorMessage);
 }
 
 // read config file

@@ -23,7 +23,6 @@ export const Tag = {
 } as const;
 
 export const Security = {
-  HTTPBearer: 'HTTPBearer',
-  OptionalHTTPBearer: 'OptionalHTTPBearer',
   CookiesSession: 'CookiesSession',
+  OAuth2: 'OAuth2',
 } as const;

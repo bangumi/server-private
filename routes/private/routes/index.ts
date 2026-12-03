@@ -31,7 +31,7 @@ export async function setup(app: App) {
         summary: '创建目录',
         operationId: 'createIndex',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:indices'] }],
         body: req.Ref(req.CreateIndex),
         response: {
           200: t.Object({
@@ -75,7 +75,7 @@ export async function setup(app: App) {
         description: '全站公开目录列表，支持排序、分页和类型过滤',
         operationId: 'getIndexes',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           order: t.Optional(
             t.Enum(
@@ -138,7 +138,7 @@ export async function setup(app: App) {
         summary: '获取目录详情',
         operationId: 'getIndex',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           indexID: t.Integer(),
         }),
@@ -190,7 +190,7 @@ export async function setup(app: App) {
         summary: '更新目录',
         operationId: 'updateIndex',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:indices'] }],
         params: t.Object({
           indexID: t.Integer(),
         }),
@@ -237,7 +237,7 @@ export async function setup(app: App) {
         summary: '删除目录',
         operationId: 'deleteIndex',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:indices'] }],
         params: t.Object({
           indexID: t.Integer(),
         }),
@@ -271,7 +271,7 @@ export async function setup(app: App) {
         summary: '获取目录的关联内容',
         operationId: 'getIndexRelated',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           indexID: t.Integer(),
         }),
@@ -451,7 +451,7 @@ export async function setup(app: App) {
         summary: '添加目录关联内容',
         operationId: 'putIndexRelated',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:indices'] }],
         params: t.Object({
           indexID: t.Integer(),
         }),
@@ -547,7 +547,7 @@ export async function setup(app: App) {
         summary: '更新目录关联内容',
         operationId: 'patchIndexRelated',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:indices'] }],
         params: t.Object({
           indexID: t.Integer(),
           id: t.Integer(),
@@ -605,7 +605,7 @@ export async function setup(app: App) {
         summary: '删除目录关联内容',
         operationId: 'deleteIndexRelated',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:indices'] }],
         params: t.Object({
           indexID: t.Integer(),
           id: t.Integer(),
@@ -661,7 +661,7 @@ export async function setup(app: App) {
         summary: '获取目录的评论',
         operationId: 'getIndexComments',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           indexID: t.Integer(),
         }),
@@ -694,7 +694,7 @@ export async function setup(app: App) {
         summary: '创建目录的评论',
         operationId: 'createIndexComment',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           indexID: t.Integer(),
         }),
@@ -729,7 +729,7 @@ export async function setup(app: App) {
         summary: '编辑目录的评论',
         operationId: 'updateIndexComment',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer(),
         }),
@@ -752,7 +752,7 @@ export async function setup(app: App) {
         summary: '删除目录的评论',
         operationId: 'deleteIndexComment',
         tags: [Tag.Index],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer(),
         }),

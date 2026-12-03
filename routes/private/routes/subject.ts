@@ -90,7 +90,7 @@ export async function setup(app: App) {
         summary: '获取条目',
         operationId: 'getSubject',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -134,7 +134,7 @@ export async function setup(app: App) {
         summary: '获取条目列表',
         operationId: 'getSubjects',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           type: req.Ref(req.SubjectType),
           sort: req.Ref(req.SubjectBrowseSort),
@@ -206,7 +206,7 @@ export async function setup(app: App) {
         summary: '获取条目的章节',
         operationId: 'getSubjectEpisodes',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -274,7 +274,7 @@ export async function setup(app: App) {
         summary: '获取条目的关联条目',
         operationId: 'getSubjectRelations',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -362,7 +362,7 @@ export async function setup(app: App) {
         summary: '获取条目的角色',
         operationId: 'getSubjectCharacters',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -438,7 +438,7 @@ export async function setup(app: App) {
         summary: '获取条目的制作人员',
         operationId: 'getSubjectStaffPersons',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -525,7 +525,7 @@ export async function setup(app: App) {
         summary: '获取条目的制作人员职位',
         operationId: 'getSubjectStaffPositions',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -611,7 +611,7 @@ export async function setup(app: App) {
         summary: '获取条目的推荐',
         operationId: 'getSubjectRecs',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -676,7 +676,7 @@ export async function setup(app: App) {
         summary: '获取条目的吐槽箱',
         operationId: 'getSubjectComments',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -752,7 +752,7 @@ export async function setup(app: App) {
         description: '吐槽挂在条目收藏上：已收藏则更新吐槽，未收藏需传 type 创建收藏并写吐槽',
         operationId: 'createSubjectComment',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -923,7 +923,7 @@ export async function setup(app: App) {
         summary: '编辑条目的吐槽',
         operationId: 'updateSubjectComment',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer({ minimum: 1 }),
         }),
@@ -993,7 +993,7 @@ export async function setup(app: App) {
         description: '删除吐槽会清空吐槽内容并保留收藏记录',
         operationId: 'deleteSubjectComment',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer({ minimum: 1 }),
         }),
@@ -1036,7 +1036,7 @@ export async function setup(app: App) {
         summary: '给条目的吐槽点赞',
         operationId: 'likeSubjectComment',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer(),
         }),
@@ -1077,7 +1077,7 @@ export async function setup(app: App) {
         summary: '取消条目的吐槽点赞',
         operationId: 'unlikeSubjectComment',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           commentID: t.Integer(),
         }),
@@ -1104,7 +1104,7 @@ export async function setup(app: App) {
         summary: '获取条目的评论',
         operationId: 'getSubjectReviews',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -1176,7 +1176,7 @@ export async function setup(app: App) {
         summary: '获取条目关联的目录',
         operationId: 'getSubjectIndexes',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -1243,7 +1243,7 @@ export async function setup(app: App) {
         summary: '获取条目的收藏用户',
         operationId: 'getSubjectCollects',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -1328,7 +1328,7 @@ export async function setup(app: App) {
         summary: '给条目收藏点赞',
         operationId: 'likeSubjectCollect',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           collectID: t.Integer(),
         }),
@@ -1369,7 +1369,7 @@ export async function setup(app: App) {
         summary: '取消条目收藏点赞',
         operationId: 'unlikeSubjectCollect',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:collection'] }],
         params: t.Object({
           collectID: t.Integer(),
         }),
@@ -1396,7 +1396,7 @@ export async function setup(app: App) {
         summary: '获取条目讨论版',
         operationId: 'getSubjectTopics',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),
@@ -1453,7 +1453,7 @@ export async function setup(app: App) {
         operationId: 'getRecentSubjectTopics',
         summary: '获取最新的条目讨论',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -1525,7 +1525,7 @@ export async function setup(app: App) {
       schema: {
         summary: '创建条目讨论',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         operationId: 'createSubjectTopic',
         params: t.Object({
           subjectID: t.Integer({ minimum: 1 }),
@@ -1599,7 +1599,7 @@ export async function setup(app: App) {
         operationId: 'getSubjectTopic',
         summary: '获取条目讨论详情',
         tags: [Tag.Topic],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           topicID: t.Integer(),
         }),
@@ -1647,7 +1647,7 @@ export async function setup(app: App) {
         summary: '编辑自己创建的条目讨论',
         operationId: 'updateSubjectTopic',
         tags: [Tag.Topic],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           topicID: t.Integer({ minimum: 1 }),
         }),
@@ -1731,7 +1731,7 @@ export async function setup(app: App) {
         operationId: 'getSubjectPost',
         summary: '获取条目讨论回复详情',
         tags: [Tag.Topic],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           postID: t.Integer(),
         }),
@@ -1769,7 +1769,7 @@ export async function setup(app: App) {
         summary: '给条目讨论回复点赞',
         operationId: 'likeSubjectPost',
         tags: [Tag.Topic],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           postID: t.Integer(),
         }),
@@ -1796,7 +1796,7 @@ export async function setup(app: App) {
         summary: '取消条目讨论回复点赞',
         operationId: 'unlikeSubjectPost',
         tags: [Tag.Topic],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           postID: t.Integer(),
         }),
@@ -1819,7 +1819,7 @@ export async function setup(app: App) {
         operationId: 'editSubjectPost',
         summary: '编辑条目讨论回复',
         tags: [Tag.Topic],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           postID: t.Integer(),
         }),
@@ -1843,7 +1843,7 @@ export async function setup(app: App) {
         summary: '删除条目讨论回复',
         operationId: 'deleteSubjectPost',
         tags: [Tag.Topic],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           postID: t.Integer(),
         }),
@@ -1866,7 +1866,7 @@ export async function setup(app: App) {
         operationId: 'createSubjectReply',
         summary: '创建条目讨论回复',
         tags: [Tag.Topic],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:topic'] }],
         params: t.Object({
           topicID: t.Integer(),
         }),

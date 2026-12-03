@@ -5,6 +5,7 @@ import { parse, WikiSyntaxError } from '@bgm38/wiki';
 import { DateTime } from 'luxon';
 import type { Static } from 'typebox';
 import t from 'typebox';
+import { Value } from 'typebox/value';
 
 import { db, op, schema } from '@app/drizzle';
 import { HeaderInvalidError } from '@app/lib/auth/index.ts';
@@ -21,7 +22,13 @@ import {
 import { Security, Tag } from '@app/lib/openapi/index.ts';
 import { createRevision } from '@app/lib/rev/common.ts';
 import type { ICharacterRev } from '@app/lib/rev/type.ts';
-import { CharacterCastRev, CharacterRev, CharacterSubjectRev, RevType } from '@app/lib/rev/type.ts';
+import {
+  CharacterCastRev,
+  CharacterRev,
+  CharacterSubjectRev,
+  LegacyCharacterRev,
+  RevType,
+} from '@app/lib/rev/type.ts';
 import { deserializeRevText } from '@app/lib/rev/utils.ts';
 import imaginary from '@app/lib/services/imaginary.ts';
 import { InvalidWikiSyntaxError } from '@app/lib/subject/index.ts';
@@ -113,7 +120,7 @@ export async function setup(app: App) {
         params: t.Object({
           characterID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(res.CharacterWikiInfo),
           401: res.Ref(res.Error, {
@@ -153,7 +160,7 @@ export async function setup(app: App) {
         tags: [Tag.Wiki],
         operationId: 'postCharacterInfo',
         summary: '创建角色',
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         body: t.Object({
           character: req.CharacterCreate,
           authorID: t.Optional(
@@ -341,7 +348,7 @@ export async function setup(app: App) {
         params: t.Object({
           characterID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         body: t.Object(
           {
             commitMessage: t.String({ minLength: 1 }),
@@ -521,7 +528,7 @@ export async function setup(app: App) {
         params: t.Object({
           characterID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: ['write:wiki'] }],
         body: t.Object(
           {
             img: t.String({
@@ -659,7 +666,7 @@ export async function setup(app: App) {
           ),
           offset: t.Optional(t.Integer({ default: 0, minimum: 0, description: 'min 0' })),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.PagedRevisionHistory,
         },
@@ -720,7 +727,7 @@ export async function setup(app: App) {
         params: t.Object({
           revisionID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(res.CharacterRevisionWikiInfo),
           404: res.Ref(res.Error, {
@@ -750,7 +757,20 @@ export async function setup(app: App) {
 
       const revRecord = await deserializeRevText(revText.revText);
       const revContentRaw = revRecord[revisionID];
-      const revContent = parseConvertedValue(CharacterRev, revContentRaw);
+
+      if (
+        !Value.Check(CharacterRev, revContentRaw) &&
+        !Value.Check(LegacyCharacterRev, revContentRaw)
+      ) {
+        throw new NotFoundError(`revision ${revisionID}`);
+      }
+
+      let raw: Record<string, unknown> = revContentRaw;
+      if (Array.isArray(raw.extra)) {
+        raw = { ...raw, extra: {} };
+      }
+
+      const revContent = parseConvertedValue(CharacterRev, raw);
 
       return {
         name: revContent.crt_name,
@@ -777,7 +797,7 @@ export async function setup(app: App) {
           ),
           offset: t.Optional(t.Integer({ default: 0, minimum: 0, description: 'min 0' })),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.PagedRevisionHistory,
         },
@@ -839,7 +859,7 @@ export async function setup(app: App) {
         params: t.Object({
           revisionID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(CharacterSubjectRevisionWikiInfo),
           404: res.Ref(res.Error, {
@@ -933,7 +953,7 @@ export async function setup(app: App) {
           ),
           offset: t.Optional(t.Integer({ default: 0, minimum: 0, description: 'min 0' })),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.PagedRevisionHistory,
         },
@@ -995,7 +1015,7 @@ export async function setup(app: App) {
         params: t.Object({
           revisionID: t.Integer({ minimum: 1 }),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: res.Ref(CharacterCastRevisionWikiInfo),
           404: res.Ref(res.Error, {
@@ -1100,7 +1120,7 @@ export async function setup(app: App) {
           ),
           offset: t.Optional(t.Integer({ default: 0, minimum: 0, description: 'min 0' })),
         }),
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         response: {
           200: PagedUserCharacterContribution,
           404: res.Ref(res.Error, {

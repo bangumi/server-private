@@ -385,7 +385,7 @@ export async function setup(app: App) {
           '已登录时返回个人收藏状态与章节观看状态。各个区块独立计算，单个区块失败时返回空数据，不影响其他区块。',
         operationId: 'getSubjectHome',
         tags: [Tag.Subject],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         params: t.Object({
           subjectID: t.Integer(),
         }),

@@ -18,7 +18,7 @@ export async function setup(app: App) {
         summary: '搜索条目',
         operationId: 'searchSubjects',
         tags: [Tag.Search],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -45,11 +45,18 @@ export async function setup(app: App) {
         limit,
         offset,
       });
-      const subjects = await fetcher.fetchSlimSubjectsByIDs(resp.ids, auth.allowNsfw);
+      const interestsPromise: Promise<Record<number, res.ISlimSubjectInterest>> = auth.login
+        ? fetcher.fetchSlimSubjectInterests(auth.userID, resp.ids)
+        : Promise.resolve({});
+      const [subjects, interests] = await Promise.all([
+        fetcher.fetchSlimSubjectsByIDs(resp.ids, auth.allowNsfw),
+        interestsPromise,
+      ]);
       const result = [];
       for (const sid of resp.ids) {
-        if (subjects[sid]) {
-          result.push(subjects[sid]);
+        const subject = subjects[sid];
+        if (subject) {
+          result.push({ ...subject, interest: interests[sid] });
         }
       }
       return {
@@ -66,7 +73,7 @@ export async function setup(app: App) {
         summary: '搜索角色',
         operationId: 'searchCharacters',
         tags: [Tag.Search],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),
@@ -113,7 +120,7 @@ export async function setup(app: App) {
         summary: '搜索人物',
         operationId: 'searchPersons',
         tags: [Tag.Search],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),

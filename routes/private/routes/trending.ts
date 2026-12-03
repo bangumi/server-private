@@ -30,7 +30,7 @@ export async function setup(app: App) {
         summary: '获取热门条目',
         operationId: 'getTrendingSubjects',
         tags: [Tag.Trending],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           type: req.Ref(req.SubjectType),
           limit: t.Optional(
@@ -76,7 +76,7 @@ export async function setup(app: App) {
         summary: '获取热门条目讨论',
         operationId: 'getTrendingSubjectTopics',
         tags: [Tag.Trending],
-        security: [{ [Security.CookiesSession]: [], [Security.HTTPBearer]: [] }],
+        security: [{ [Security.CookiesSession]: [] }, { [Security.OAuth2]: [] }],
         querystring: t.Object({
           limit: t.Optional(
             t.Integer({ default: 20, minimum: 1, maximum: 100, description: 'max 100' }),

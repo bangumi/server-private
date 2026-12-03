@@ -11,11 +11,17 @@ export const TagCat = Object.freeze({
   Meta: 3,
 });
 
+// 标签名会原样输出到未转义的旧站模板里，这些字符会破坏 HTML/属性/内联 JS 上下文
+const unsafeTagChars = /[<>"'\\]/;
+
 export function validateTags(tags: string[]): string[] {
   const result = new Set<string>();
   for (const tag of tags) {
     const t = tag.trim().normalize('NFKC');
     if (t.length < 2) {
+      continue;
+    }
+    if (unsafeTagChars.test(t)) {
       continue;
     }
     if (dam.needReview(t)) {
@@ -26,7 +32,7 @@ export function validateTags(tags: string[]): string[] {
       break;
     }
   }
-  return [...result].toSorted();
+  return [...result];
 }
 
 /**
@@ -49,16 +55,19 @@ export async function insertUserTags(
   tags: string[],
 ): Promise<string[]> {
   tags = validateTags(tags);
-  await t
-    .delete(schema.chiiTagList)
-    .where(
-      op.and(
-        op.eq(schema.chiiTagList.userID, uid),
-        op.eq(schema.chiiTagList.cat, cat),
-        op.eq(schema.chiiTagList.type, type),
-        op.eq(schema.chiiTagList.mainID, mid),
-      ),
-    );
+
+  const where = op.and(
+    op.eq(schema.chiiTagList.userID, uid),
+    op.eq(schema.chiiTagList.cat, cat),
+    op.eq(schema.chiiTagList.type, type),
+    op.eq(schema.chiiTagList.mainID, mid),
+  );
+
+  const oldTagRows = await t
+    .select({ tagID: schema.chiiTagList.tagID })
+    .from(schema.chiiTagList)
+    .where(where);
+  await t.delete(schema.chiiTagList).where(where);
 
   const tagIDs = await ensureTags(t, cat, type, tags);
   const tids = Object.values(tagIDs).toSorted();
@@ -75,7 +84,11 @@ export async function insertUserTags(
         createdAt: now,
       })),
     );
-    await updateTagResult(t, tids);
+  }
+
+  const affected = [...new Set([...oldTagRows.map((row) => row.tagID), ...tids])];
+  if (affected.length > 0) {
+    await updateTagResult(t, affected);
   }
   return tags;
 }
@@ -90,14 +103,15 @@ export async function updateTagResult(t: Txn, tagIDs: number[]) {
     .from(schema.chiiTagList)
     .where(op.inArray(schema.chiiTagList.tagID, tagIDs))
     .groupBy(schema.chiiTagList.tagID);
-  for (const item of counts) {
+  const countMap = new Map(counts.map((c) => [c.tagID, c.count]));
+  for (const tagID of tagIDs) {
     await t
       .update(schema.chiiTagIndex)
       .set({
-        count: item.count,
+        count: countMap.get(tagID) ?? 0,
         updatedAt: now,
       })
-      .where(op.eq(schema.chiiTagIndex.id, item.tagID))
+      .where(op.eq(schema.chiiTagIndex.id, tagID))
       .limit(1);
   }
 }

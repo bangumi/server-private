@@ -1,3 +1,8 @@
+import {
+  invalidateForceResetPasswordCache,
+  invalidatePasswordCache,
+  invalidateUserCache,
+} from '@app/lib/auth/index.ts';
 import redis from '@app/lib/redis.ts';
 import { getPrivacyCacheKey, getSlimCacheKey } from '@app/lib/user/cache';
 import { invalidateFriendshipCaches } from '@app/lib/user/utils.ts';
@@ -6,6 +11,12 @@ import { EventOp, type KafkaMessage } from './type';
 
 interface UserPayload {
   op: EventOp;
+  before?: {
+    password_crypt: string;
+  };
+  after?: {
+    password_crypt: string;
+  };
 }
 
 interface UserKey {
@@ -19,9 +30,19 @@ export async function handle({ key, value }: KafkaMessage) {
     case EventOp.Create: {
       break;
     }
-    case EventOp.Update:
+    case EventOp.Update: {
+      await redis.del(getSlimCacheKey(idx.uid));
+      await invalidateUserCache(idx.uid);
+
+      if (payload.before?.password_crypt !== payload.after?.password_crypt) {
+        await invalidatePasswordCache(idx.uid);
+      }
+      break;
+    }
     case EventOp.Delete: {
       await redis.del(getSlimCacheKey(idx.uid));
+      await invalidateUserCache(idx.uid);
+      await invalidatePasswordCache(idx.uid);
       break;
     }
     case EventOp.Snapshot: {
@@ -30,14 +51,40 @@ export async function handle({ key, value }: KafkaMessage) {
   }
 }
 
+interface UserFieldsPayload {
+  op: EventOp;
+  before?: {
+    reset_password_force: number;
+    email_verified: number;
+    email_verify_dateline: number;
+  } | null;
+  after?: {
+    reset_password_force: number;
+    email_verified: number;
+    email_verify_dateline: number;
+  } | null;
+}
+
 export async function handleFields({ key, value }: KafkaMessage) {
   const idx = JSON.parse(key) as UserKey;
-  const payload = JSON.parse(value.toString()) as UserPayload;
+  const payload = JSON.parse(value.toString()) as UserFieldsPayload;
   switch (payload.op) {
     case EventOp.Create:
     case EventOp.Update:
     case EventOp.Delete: {
       await redis.del(getPrivacyCacheKey(idx.uid));
+
+      if (payload.before?.reset_password_force !== payload.after?.reset_password_force) {
+        await invalidateForceResetPasswordCache(idx.uid);
+      }
+
+      const emailStateChanged =
+        payload.op !== EventOp.Update ||
+        payload.before?.email_verified !== payload.after?.email_verified ||
+        payload.before?.email_verify_dateline !== payload.after?.email_verify_dateline;
+      if (emailStateChanged) {
+        await invalidateUserCache(idx.uid);
+      }
       break;
     }
     case EventOp.Snapshot: {
