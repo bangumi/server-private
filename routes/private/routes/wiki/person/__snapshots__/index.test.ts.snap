@@ -511,6 +511,14 @@ Array [
     },
     "position": 2001,
   },
+  Object {
+    "appearEps": "",
+    "person": Object {
+      "id": 9,
+      "name": "森岡浩之",
+    },
+    "position": 2001,
+  },
 ]
 `;
 
