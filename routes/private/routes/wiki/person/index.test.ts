@@ -11,6 +11,7 @@ import * as image from '@app/lib/image/index.ts';
 import type { IImaginary, Info } from '@app/lib/services/imaginary.ts';
 import type * as res from '@app/lib/types/res.ts';
 import type { IPagedUserPersonContribution } from '@app/routes/private/routes/wiki/person/index.ts';
+import { setup as setupSubject } from '@app/routes/private/routes/wiki/subject/index.ts';
 import { createTestServer } from '@app/tests/utils.ts';
 
 import { setup } from './index.ts';
@@ -448,6 +449,174 @@ describe('edit person ', () => {
     `);
     expect(res.statusCode).toBe(400);
   });
+});
+
+test('should update person-subject relations', async () => {
+  const payload = {
+    commitMessage: 'update relations',
+    relations: [
+      {
+        subject: {
+          id: 22267,
+          name: '星界の戦旗',
+          nameCN: '星界的战旗',
+        },
+        position: 2001,
+        appearEps: '1-2',
+      },
+      {
+        subject: {
+          id: 10,
+        },
+        position: 2002,
+      },
+    ],
+  };
+  const app = adminApp;
+
+  const res = await app.inject({
+    url: '/persons/8/subjects?type=1',
+    method: 'put',
+    payload,
+  });
+
+  expect(res.statusCode).toBe(200);
+  const afterEdit = await app.inject('/persons/8/subjects?type=1');
+  expect(afterEdit.json()).toMatchSnapshot();
+
+  const history = await app.inject('/persons/8/subjects/history-summary');
+  const revisionID = history.json().data[0]?.id;
+  expect(revisionID).toBeDefined();
+
+  const revision = await app.inject(`/persons/-/subjects/revisions/${revisionID}`);
+  expect(revision.statusCode).toBe(200);
+  expect(revision.json()).toMatchObject([
+    { subject: { id: 22267 }, position: 2001 },
+    { subject: { id: 10 }, position: 2002 },
+  ]);
+
+  const subjectApp = createTestServer();
+  await subjectApp.register(setupSubject);
+
+  const afterEditReverse = await subjectApp.inject('/subjects/22267/persons');
+  expect(afterEditReverse.json()).toMatchSnapshot();
+
+  const afterAddReverse = await subjectApp.inject('/subjects/10/persons');
+  expect(afterAddReverse.json()).toMatchSnapshot();
+});
+
+test('should reject editing locked person relations', async () => {
+  const res = await adminApp.inject({
+    url: '/persons/9/subjects?type=1',
+    method: 'put',
+    payload: {
+      commitMessage: 'update relations',
+      relations: [],
+    },
+  });
+
+  expect(res.statusCode).toBe(403);
+});
+
+test('should reject locked subject relation', async () => {
+  const res = await adminApp.inject({
+    url: '/persons/8/subjects?type=3',
+    method: 'put',
+    payload: {
+      commitMessage: 'update relations',
+      relations: [
+        {
+          subject: {
+            id: 2,
+          },
+          position: 3001,
+        },
+      ],
+    },
+  });
+
+  expect(res.statusCode).toBe(403);
+});
+
+test('should reject duplicated person-subject relations', async () => {
+  const relation = {
+    subject: {
+      id: 10,
+    },
+    position: 2002,
+  };
+  const res = await adminApp.inject({
+    url: '/persons/8/subjects?type=1',
+    method: 'put',
+    payload: {
+      commitMessage: 'update relations',
+      relations: [relation, relation],
+    },
+  });
+
+  expect(res.statusCode).toBe(400);
+});
+
+test('should handle invalid subject relation type', async () => {
+  const payload = {
+    commitMessage: 'update relations',
+    relations: [
+      {
+        subject: {
+          id: 10,
+        },
+        position: 3001,
+      },
+    ],
+  };
+  const app = adminApp;
+
+  const res = await app.inject({
+    url: '/persons/8/subjects?type=1',
+    method: 'put',
+    payload,
+  });
+
+  expect(res.statusCode).toBe(400);
+  expect(res.json()).toMatchInlineSnapshot(`
+    Object {
+      "code": "BAD_REQUEST",
+      "error": "Bad Request",
+      "message": "position 3001 is not valid",
+      "statusCode": 400,
+    }
+  `);
+});
+
+test('should handle wrong subject type', async () => {
+  const payload = {
+    commitMessage: 'update relations',
+    relations: [
+      {
+        subject: {
+          id: 7,
+        },
+        position: 2002,
+      },
+    ],
+  };
+  const app = adminApp;
+
+  const res = await app.inject({
+    url: '/persons/8/subjects?type=1',
+    method: 'put',
+    payload,
+  });
+
+  expect(res.statusCode).toBe(400);
+  expect(res.json()).toMatchInlineSnapshot(`
+    Object {
+      "code": "BAD_REQUEST",
+      "error": "Bad Request",
+      "message": "related subject 7 type not match",
+      "statusCode": 400,
+    }
+  `);
 });
 
 describe('person relations', () => {
