@@ -1537,6 +1537,27 @@ export async function setup(app: App) {
           }
         }
 
+        if (newRelationEdit.length > 0) {
+          const newRelatedIDs = [...new Set(newRelationEdit.map((r) => r.subject.id))];
+          const relatedSubjects = await fetcher.fetchSlimSubjectsByIDs(newRelatedIDs, true);
+          const lostIDs = [],
+            invalidIDs = [];
+          for (const id of newRelatedIDs) {
+            const relatedSubject = relatedSubjects[id];
+            if (!relatedSubject) {
+              lostIDs.push(id);
+            } else if (relatedSubject.type !== subjectType) {
+              invalidIDs.push(id);
+            }
+          }
+          if (lostIDs.length > 0) {
+            throw new NotFoundError(`related subject ${lostIDs.join(', ')}`);
+          }
+          if (invalidIDs.length > 0) {
+            throw new BadRequestError(`related subject ${invalidIDs.join(', ')} type not match`);
+          }
+        }
+
         if (deleteRelationEdit.length > 0) {
           const deleteConditions = deleteRelationEdit.map((r) => {
             const condition = op.and(
@@ -1566,25 +1587,6 @@ export async function setup(app: App) {
         }
 
         if (newRelationEdit.length > 0) {
-          const newRelatedIDs = [...new Set(newRelationEdit.map((r) => r.subject.id))];
-          const relatedSubjects = await fetcher.fetchSlimSubjectsByIDs(newRelatedIDs, true);
-          const lostIDs = [],
-            invalidIDs = [];
-          for (const id of newRelatedIDs) {
-            const relatedSubject = relatedSubjects[id];
-            if (!relatedSubject) {
-              lostIDs.push(id);
-            } else if (relatedSubject.type !== subjectType) {
-              invalidIDs.push(id);
-            }
-          }
-          if (lostIDs.length > 0) {
-            throw new NotFoundError(`related subject ${lostIDs.join(', ')}`);
-          }
-          if (invalidIDs.length > 0) {
-            throw new BadRequestError(`related subject ${invalidIDs.join(', ')} type not match`);
-          }
-
           await txn.insert(schema.chiiPersonSubjects).values(
             newRelationEdit.map((r) => {
               return {

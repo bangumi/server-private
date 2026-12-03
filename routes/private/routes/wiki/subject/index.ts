@@ -1588,6 +1588,18 @@ export async function setup(app: App) {
           }
         }
 
+        if (newRelationEdit.length > 0) {
+          const newRelatedIDs = newRelationEdit.map((r) => r.person.id);
+          const relatedPersons = await fetcher.fetchSlimPersonsByIDs(
+            [...new Set(newRelatedIDs)],
+            true,
+          );
+          const lostIDs = newRelatedIDs.filter((id) => !relatedPersons[id]);
+          if (lostIDs.length > 0) {
+            throw new NotFoundError(`related person ${lostIDs.join(', ')}`);
+          }
+        }
+
         if (deleteRelationEdit.length > 0) {
           const deleteConditions = deleteRelationEdit.map((r) => {
             const condition = op.and(
@@ -1617,16 +1629,6 @@ export async function setup(app: App) {
         }
 
         if (newRelationEdit.length > 0) {
-          const newRelatedIDs = newRelationEdit.map((r) => r.person.id);
-          const relatedPersons = await fetcher.fetchSlimPersonsByIDs(
-            [...new Set(newRelatedIDs)],
-            true,
-          );
-          const lostIDs = newRelatedIDs.filter((id) => !relatedPersons[id]);
-          if (lostIDs.length > 0) {
-            throw new NotFoundError(`related person ${lostIDs.join(', ')}`);
-          }
-
           await txn.insert(schema.chiiPersonSubjects).values(
             newRelationEdit.map(
               (r) =>
