@@ -1580,10 +1580,14 @@ export async function setup(app: App) {
         ];
         if (changedPersonIDs.length > 0) {
           const changedPersons = await txn
-            .select({ id: schema.chiiPersons.id, lock: schema.chiiPersons.lock })
+            .select({
+              id: schema.chiiPersons.id,
+              lock: schema.chiiPersons.lock,
+              redirect: schema.chiiPersons.redirect,
+            })
             .from(schema.chiiPersons)
             .where(op.inArray(schema.chiiPersons.id, changedPersonIDs));
-          if (changedPersons.some((p) => p.lock)) {
+          if (changedPersons.some((p) => p.lock || p.redirect)) {
             throw new LockedError();
           }
         }

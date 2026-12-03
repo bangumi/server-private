@@ -518,6 +518,26 @@ test('should reject editing locked person relations', async () => {
   expect(res.statusCode).toBe(403);
 });
 
+test('should reject locked subject relation', async () => {
+  const res = await adminApp.inject({
+    url: '/persons/8/subjects?type=3',
+    method: 'put',
+    payload: {
+      commitMessage: 'update relations',
+      relations: [
+        {
+          subject: {
+            id: 2,
+          },
+          position: 3001,
+        },
+      ],
+    },
+  });
+
+  expect(res.statusCode).toBe(403);
+});
+
 test('should reject duplicated person-subject relations', async () => {
   const relation = {
     subject: {

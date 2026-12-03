@@ -1537,6 +1537,27 @@ export async function setup(app: App) {
           }
         }
 
+        const changedSubjectIDs = [
+          ...new Set([...newRelationEdit, ...existingRelationEdit].map((r) => r.subject.id)),
+        ];
+        if (changedSubjectIDs.length > 0) {
+          const changedSubjects = await txn
+            .select({
+              id: schema.chiiSubjects.id,
+              ban: schema.chiiSubjects.ban,
+              redirect: schema.chiiSubjectFields.redirect,
+            })
+            .from(schema.chiiSubjects)
+            .innerJoin(
+              schema.chiiSubjectFields,
+              op.eq(schema.chiiSubjectFields.id, schema.chiiSubjects.id),
+            )
+            .where(op.inArray(schema.chiiSubjects.id, changedSubjectIDs));
+          if (changedSubjects.some((s) => s.ban === 2 || s.redirect)) {
+            throw new LockedError();
+          }
+        }
+
         if (newRelationEdit.length > 0) {
           const newRelatedIDs = [...new Set(newRelationEdit.map((r) => r.subject.id))];
           const relatedSubjects = await fetcher.fetchSlimSubjectsByIDs(newRelatedIDs, true);
