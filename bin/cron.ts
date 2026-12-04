@@ -7,11 +7,6 @@ import { logger } from '@app/lib/logger';
 import { heartbeat } from '@app/tasks/heartbeat';
 import { cleanupExpiredAccessTokens, cleanupExpiredRefreshTokens } from '@app/tasks/oauth';
 import { refreshSubjectDates } from '@app/tasks/subject-date';
-import {
-  truncateGlobalCache as truncateTimelineGlobalCache,
-  truncateInboxCache as truncateTimelineInboxCache,
-  truncateUserCache as truncateTimelineUserCache,
-} from '@app/tasks/timeline';
 import { trendingSubjects, trendingSubjectTopics } from '@app/tasks/trending';
 
 // field          allowed values
@@ -31,13 +26,6 @@ const jobsConfig: { name: string; cronTime: string; func: () => Promise<void> }[
   { name: 'heartbeat', cronTime: '*/10 * * * * *', func: heartbeat },
   { name: 'trendingSubjects', cronTime: '0 0 3 * * *', func: trendingSubjects },
   { name: 'trendingSubjectTopics', cronTime: '0 */10 * * * *', func: trendingSubjectTopics },
-  {
-    name: 'truncateTimelineGlobalCache',
-    cronTime: '*/10 * * * *',
-    func: truncateTimelineGlobalCache,
-  },
-  { name: 'truncateTimelineInboxCache', cronTime: '0 0 4 * * *', func: truncateTimelineInboxCache },
-  { name: 'truncateTimelineUserCache', cronTime: '0 0 5 * * *', func: truncateTimelineUserCache },
   { name: 'cleanupExpiredAccessTokens', cronTime: '0 0 6 * * *', func: cleanupExpiredAccessTokens },
   {
     name: 'cleanupExpiredRefreshTokens',
