@@ -1,16 +1,6 @@
-import { DateTime } from 'luxon';
-
 import { logger } from '@app/lib/logger';
 import redis from '@app/lib/redis.ts';
-import {
-  getInboxCacheKey,
-  getInboxVisitCacheKey,
-  getItemCacheKey,
-  getUserCacheKey,
-  getUserVisitCacheKey,
-  TIMELINE_EVENT_CHANNEL,
-} from '@app/lib/timeline/cache';
-import { fetchFollowers } from '@app/lib/user/utils';
+import { getItemCacheKey, TIMELINE_EVENT_CHANNEL } from '@app/lib/timeline/cache';
 
 import { EventOp, type KafkaMessage } from './type';
 
@@ -42,33 +32,6 @@ export async function handle({ key, value }: KafkaMessage) {
         return;
       }
       const tml = payload.after;
-      // 始终写入全站时间线
-      await redis.zadd(getInboxCacheKey(0), tml.tml_id, tml.tml_id);
-
-      const now = DateTime.now().toUnixInteger();
-      const ttlUser = Number(await redis.get(getUserVisitCacheKey(tml.tml_uid)));
-      if (ttlUser > 0) {
-        const userCacheKey = getUserCacheKey(tml.tml_uid);
-        await redis.zadd(userCacheKey, tml.tml_id, tml.tml_id);
-        // 将 cache key 的过期时间设置为与 visit key 一致
-        await redis.expire(userCacheKey, ttlUser - now);
-      }
-      const followerIDs = await fetchFollowers(tml.tml_uid);
-      if (followerIDs.length > 0) {
-        // 写入自己的首页时间线
-        followerIDs.push(tml.tml_uid);
-        const ttlInbox = await redis.mget(followerIDs.map((fid) => getInboxVisitCacheKey(fid)));
-        for (const [idx, fid] of followerIDs.entries()) {
-          const ttl = Number(ttlInbox[idx]);
-          if (ttl <= 0) {
-            continue;
-          }
-
-          const inboxCacheKey = getInboxCacheKey(fid);
-          await redis.zadd(inboxCacheKey, tml.tml_id, tml.tml_id);
-          await redis.expire(inboxCacheKey, ttl - now);
-        }
-      }
       await redis.publish(
         TIMELINE_EVENT_CHANNEL,
         JSON.stringify({ tml_id: tml.tml_id, cat: tml.tml_cat, uid: tml.tml_uid }),
@@ -76,24 +39,6 @@ export async function handle({ key, value }: KafkaMessage) {
       break;
     }
     case EventOp.Delete: {
-      if (!payload.before) {
-        logger.error({ payload }, 'invalid timeline payload for delete');
-        return;
-      }
-      const tml = payload.before;
-      logger.info(`process timeline delete event: ${tml.tml_id}`);
-      // 始终尝试从全站时间线中删除
-      await redis.zrem(getInboxCacheKey(0), tml.tml_id);
-
-      await redis.zrem(getUserCacheKey(tml.tml_uid), tml.tml_id);
-      const followerIDs = await fetchFollowers(tml.tml_uid);
-      if (followerIDs.length > 0) {
-        // 也从自己的首页时间线中删除
-        followerIDs.push(tml.tml_uid);
-        for (const fid of followerIDs) {
-          await redis.zrem(getInboxCacheKey(fid), tml.tml_id);
-        }
-      }
       await redis.del(getItemCacheKey(idx.tml_id));
       break;
     }
