@@ -170,4 +170,40 @@ describe('user collection', () => {
     });
     expect(res.json()).toMatchSnapshot();
   });
+
+  test('should filter user timeline by cat and type', async () => {
+    const app = createTestServer();
+    await app.register(setup);
+
+    const progress = await app.inject({
+      method: 'get',
+      url: '/users/287622/timeline',
+      query: { cat: '4', type: '2' },
+    });
+    expect(progress.statusCode).toBe(200);
+    const items = progress.json();
+    expect(items.length).toBeGreaterThan(0);
+    expect(
+      items.every((item: { cat: number; type: number }) => item.cat === 4 && item.type === 2),
+    ).toBe(true);
+
+    const empty = await app.inject({
+      method: 'get',
+      url: '/users/287622/timeline',
+      query: { cat: '5' },
+    });
+    expect(empty.statusCode).toBe(200);
+    expect(empty.json()).toEqual([]);
+  });
+
+  test('should reject user timeline type filter without cat', async () => {
+    const app = createTestServer();
+    await app.register(setup);
+    const res = await app.inject({
+      method: 'get',
+      url: '/users/287622/timeline',
+      query: { type: '1' },
+    });
+    expect(res.statusCode).toBe(400);
+  });
 });

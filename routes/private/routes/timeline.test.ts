@@ -106,6 +106,91 @@ describe('timeline', () => {
   });
 });
 
+describe('timeline filter', () => {
+  const testUserID = 287622;
+  const createdTimelineIDs: number[] = [];
+
+  afterEach(async () => {
+    if (createdTimelineIDs.length === 0) {
+      return;
+    }
+    await db
+      .delete(schema.chiiTimeline)
+      .where(op.inArray(schema.chiiTimeline.id, createdTimelineIDs));
+    createdTimelineIDs.length = 0;
+  });
+
+  test('should filter timeline by cat and type', async () => {
+    const app = createTestServer({
+      auth: {
+        ...emptyAuth(),
+        login: true,
+        userID: testUserID,
+      },
+    });
+    await app.register(setup);
+
+    const sayID = await createTimelineSay(app, 'filter status say', createdTimelineIDs);
+
+    const allStatus = await app.inject({
+      method: 'get',
+      url: '/timeline',
+      query: { mode: 'all', cat: '5' },
+    });
+    expect(allStatus.statusCode).toBe(200);
+    const statusItems = allStatus.json();
+    expect(statusItems.length).toBeGreaterThan(0);
+    expect(statusItems.every((item: { cat: number }) => item.cat === 5)).toBe(true);
+    expect(statusItems.map((item: { id: number }) => item.id)).toContain(sayID);
+
+    const subjects = await app.inject({
+      method: 'get',
+      url: '/timeline',
+      query: { mode: 'friends', cat: '3' },
+    });
+    expect(subjects.statusCode).toBe(200);
+    expect(subjects.json().length).toBeGreaterThan(0);
+    expect(subjects.json().every((item: { cat: number }) => item.cat === 3)).toBe(true);
+
+    const dailyFriends = await app.inject({
+      method: 'get',
+      url: '/timeline',
+      query: { mode: 'friends', cat: '1', type: '2' },
+    });
+    expect(dailyFriends.statusCode).toBe(200);
+    expect(
+      dailyFriends
+        .json()
+        .every((item: { cat: number; type: number }) => item.cat === 1 && item.type === 2),
+    ).toBe(true);
+  });
+
+  test('should reject type filter without cat or invalid cat', async () => {
+    const app = createTestServer({
+      auth: {
+        ...emptyAuth(),
+        login: true,
+        userID: testUserID,
+      },
+    });
+    await app.register(setup);
+
+    const missingCat = await app.inject({
+      method: 'get',
+      url: '/timeline',
+      query: { type: '1' },
+    });
+    expect(missingCat.statusCode).toBe(400);
+
+    const invalidCat = await app.inject({
+      method: 'get',
+      url: '/timeline',
+      query: { cat: '99' },
+    });
+    expect(invalidCat.statusCode).toBe(400);
+  });
+});
+
 describe('timeline status', () => {
   beforeEach(async () => {
     await db

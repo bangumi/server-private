@@ -120,3 +120,18 @@ export const TimelineMonoCat = Object.freeze({
 });
 
 export type TimelineMonoCat = (typeof TimelineMonoCat)[keyof typeof TimelineMonoCat];
+
+/** 时间线列表筛选条件 */
+export interface TimelineFilter {
+  /** 时间线分类 `tml_cat` */
+  cat?: number;
+
+  /** 时间线子类型 `tml_type` */
+  type?: number;
+}
+
+/** 时间线列表查询选项 */
+export interface TimelineListOptions extends TimelineFilter {
+  /** 游标：仅返回 `tml_id < until` 的记录 */
+  until?: number;
+}
