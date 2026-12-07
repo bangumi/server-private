@@ -5,7 +5,7 @@ import {
   getCachedGlobalTimelineIDs,
   TIMELINE_LIST_CACHE_LIMIT,
 } from './cache.ts';
-import type { TimelineListOptions } from './type.ts';
+import { TimelineCat, type TimelineListOptions } from './type.ts';
 
 export async function getTimelineInbox(
   uid: number,
@@ -21,6 +21,7 @@ export async function getTimelineInbox(
     }
   }
 
+  let usePrimaryIndex = false;
   const conditions = [];
   if (uid > 0) {
     const friendIDs = await db
@@ -35,6 +36,15 @@ export async function getTimelineInbox(
     // 自己的动态也在需要首页显示
     friendIDs.push(uid);
     conditions.push(op.inArray(schema.chiiTimeline.uid, friendIDs));
+    // 对齐 PHP TimelineCore::PersonalTmlUpdate：好友数较多且未细分 type 时，
+    // 对全站/收藏/进度限定 PRIMARY 反向扫描，避免 query_tml_cat 多好友 range + filesort
+    if (
+      type === undefined &&
+      friendIDs.length >= 10 &&
+      (cat === undefined || cat === TimelineCat.Subject || cat === TimelineCat.Progress)
+    ) {
+      usePrimaryIndex = true;
+    }
   }
   if (until !== undefined) {
     conditions.push(op.lt(schema.chiiTimeline.id, until));
@@ -47,7 +57,7 @@ export async function getTimelineInbox(
   }
   const data = await db
     .select({ id: schema.chiiTimeline.id })
-    .from(schema.chiiTimeline)
+    .from(schema.chiiTimeline, usePrimaryIndex ? { useIndex: ['PRIMARY'] } : undefined)
     .where(conditions.length > 0 ? op.and(...conditions) : undefined)
     .orderBy(op.desc(schema.chiiTimeline.id))
     .limit(cacheGlobal ? TIMELINE_LIST_CACHE_LIMIT : limit);

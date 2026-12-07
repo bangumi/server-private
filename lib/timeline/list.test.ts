@@ -158,4 +158,45 @@ describe('timeline list cache', () => {
     expect(await getTimelineUser(testUserID, 5, { cat: 3, type: 6 })).toEqual(expectedFriends);
     expect(await getTimelineUser(testUserID, 5, { cat: 4, type: 2 })).not.toEqual(expectedFriends);
   });
+
+  test('should work with PRIMARY index hint when user has at least 10 friends', async () => {
+    const ownerID = 999_901;
+    const friendIDs = Array.from({ length: 10 }, (_, i) => 900_100 + i);
+    await db
+      .insert(schema.chiiFriends)
+      .values(friendIDs.map((fid) => ({ uid: ownerID, fid, description: '' })));
+    await db.insert(schema.chiiTimeline).values(
+      friendIDs.map((fid, idx) => ({
+        uid: fid,
+        cat: idx % 2 === 0 ? 3 : 4,
+        type: 0,
+        memo: '',
+        img: '',
+        batch: false,
+        replies: 0,
+        createdAt: 1_700_000_000 + idx,
+      })),
+    );
+
+    try {
+      const fetchExpected = (cats: number[]): Promise<number[]> =>
+        db
+          .select({ id: schema.chiiTimeline.id })
+          .from(schema.chiiTimeline)
+          .where(
+            op.and(
+              op.inArray(schema.chiiTimeline.uid, friendIDs),
+              op.inArray(schema.chiiTimeline.cat, cats),
+            ),
+          )
+          .orderBy(op.desc(schema.chiiTimeline.id))
+          .limit(5)
+          .then((data) => data.map((d) => d.id));
+      expect(await getTimelineInbox(ownerID, 5, { cat: 3 })).toEqual(await fetchExpected([3]));
+      expect(await getTimelineInbox(ownerID, 5)).toEqual(await fetchExpected([3, 4]));
+    } finally {
+      await db.delete(schema.chiiTimeline).where(op.inArray(schema.chiiTimeline.uid, friendIDs));
+      await db.delete(schema.chiiFriends).where(op.eq(schema.chiiFriends.uid, ownerID));
+    }
+  });
 });
