@@ -79,6 +79,25 @@
 - **WHEN** 请求全站时间线且携带 `until`
 - **THEN** 从 MySQL 查询 `tml_id < until` 的时间线 ID，已有第一页缓存保持不变
 
+### Requirement: 时间线列表支持按分类和子类型筛选
+
+`GET /p1/timeline`（全站与好友模式）和 `GET /p1/users/:username/timeline` SHALL 支持可选的 `cat`（`tml_cat`，1–9）和 `type`（`tml_type`）查询参数。携带筛选条件时 SHALL 直接查询 MySQL，不读取或写入全站第一页缓存。仅携带 `type` 而不携带 `cat` 时 SHALL 返回 400。
+
+#### Scenario: 按分类筛选
+
+- **WHEN** 请求时间线且携带 `cat`
+- **THEN** 仅返回 `tml_cat` 等于该分类的时间线 ID，不影响未筛选的全站第一页缓存
+
+#### Scenario: 按分类和子类型筛选
+
+- **WHEN** 请求时间线且同时携带 `cat` 和 `type`
+- **THEN** 仅返回同时匹配 `tml_cat` 和 `tml_type` 的时间线 ID
+
+#### Scenario: 缺少分类的子类型筛选
+
+- **WHEN** 请求时间线且仅携带 `type`
+- **THEN** 返回 400，不查询时间线列表
+
 ### Requirement: Kafka 不主动维护时间线列表
 
 时间线列表缓存 SHALL 由读取路径按需创建和过期，不依赖 Kafka 主动写入、访问标记或定时 truncate。Debezium create 事件 SHALL 只负责发布 SSE 事件；update 和 delete 事件 SHALL 只失效单条内容缓存。

@@ -1,7 +1,7 @@
 import t from 'typebox';
 
 import { db, op, schema } from '@app/drizzle';
-import { NotFoundError } from '@app/lib/error.ts';
+import { BadRequestError, NotFoundError } from '@app/lib/error.ts';
 import { IndexPrivacy, IndexType } from '@app/lib/index/types';
 import { Security, Tag } from '@app/lib/openapi/index.ts';
 import { PersonCat } from '@app/lib/person/type.ts';
@@ -660,19 +660,32 @@ export async function setup(app: App) {
             t.Integer({ default: 20, minimum: 1, maximum: 20, description: 'min 1, max 20' }),
           ),
           until: t.Optional(t.Integer({ description: 'max timeline id to fetch from' })),
+          cat: t.Optional(
+            req.Ref(req.TimelineCat, { description: '时间线分类，不传则返回所有分类' }),
+          ),
+          type: t.Optional(
+            t.Integer({
+              minimum: 0,
+              description:
+                '时间线子类型（需配合 cat 使用）。cat=1 时：0=神秘的行动 1=注册 2=添加好友 3=加入小组 4=创建小组 5=加入乐园；cat=5 时：0=更新签名 1=吐槽 2=修改昵称',
+            }),
+          ),
         }),
         response: {
           200: t.Array(res.Ref(res.Timeline)),
         },
       },
     },
-    async ({ auth, params: { username }, query: { limit = 20, until } }) => {
+    async ({ auth, params: { username }, query: { limit = 20, until, cat, type } }) => {
+      if (type !== undefined && cat === undefined) {
+        throw new BadRequestError('type filter requires cat');
+      }
       const user = await fetcher.fetchSlimUserByUsername(username);
       if (!user) {
         throw new NotFoundError('user');
       }
 
-      const ids = await getTimelineUser(user.id, limit, until);
+      const ids = await getTimelineUser(user.id, limit, { until, cat, type });
       const result = await fetchTimelineByIDs(auth, ids);
       const items = [];
       for (const tid of ids) {

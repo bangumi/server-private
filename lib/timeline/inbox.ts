@@ -5,13 +5,15 @@ import {
   getCachedGlobalTimelineIDs,
   TIMELINE_LIST_CACHE_LIMIT,
 } from './cache.ts';
+import type { TimelineListOptions } from './type.ts';
 
 export async function getTimelineInbox(
   uid: number,
   limit: number,
-  until?: number,
+  options?: TimelineListOptions,
 ): Promise<number[]> {
-  const cacheGlobal = uid === 0 && until === undefined;
+  const { until, cat, type } = options ?? {};
+  const cacheGlobal = uid === 0 && until === undefined && cat === undefined && type === undefined;
   if (cacheGlobal) {
     const cached = await getCachedGlobalTimelineIDs();
     if (cached !== undefined) {
@@ -28,7 +30,7 @@ export async function getTimelineInbox(
       .then((data) => data.map((d) => d.fid));
     // 对于没有好友的用户，返回全站时间线
     if (friendIDs.length === 0) {
-      return getTimelineInbox(0, limit, until);
+      return getTimelineInbox(0, limit, options);
     }
     // 自己的动态也在需要首页显示
     friendIDs.push(uid);
@@ -36,6 +38,12 @@ export async function getTimelineInbox(
   }
   if (until !== undefined) {
     conditions.push(op.lt(schema.chiiTimeline.id, until));
+  }
+  if (cat !== undefined) {
+    conditions.push(op.eq(schema.chiiTimeline.cat, cat));
+  }
+  if (type !== undefined) {
+    conditions.push(op.eq(schema.chiiTimeline.type, type));
   }
   const data = await db
     .select({ id: schema.chiiTimeline.id })
