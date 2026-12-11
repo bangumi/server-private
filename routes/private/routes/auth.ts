@@ -51,6 +51,8 @@ const allowedRedirectUris: string[] = [
   'animikan://api/bangumi/turnstile/callback',
   // https://github.com/shqingda/kaku
   'kaku://auth/turnstile',
+  // Freya https://app.bgmstat.us
+  'bgmapp://turnstile',
 ];
 
 // eslint-disable-next-line @typescript-eslint/require-await
