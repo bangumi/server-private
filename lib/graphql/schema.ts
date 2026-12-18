@@ -11,6 +11,7 @@ import {
   convertTopic,
   subjectResolver,
 } from '@app/lib/graphql/resolvers/subject.ts';
+import { EpisodeCollectionStatus } from '@app/lib/subject/type.ts';
 import { ListTopicDisplays } from '@app/lib/topic/display.ts';
 import * as fetcher from '@app/lib/types/fetcher.ts';
 
@@ -72,6 +73,20 @@ export const resolvers = {
     },
   },
 
+  Episode: {
+    async viewer_collection(parent) {
+      const statuses = await parent.episodeStatus();
+      if (!statuses) {
+        return null;
+      }
+      const status = statuses.get(parent.id);
+      return {
+        type: status?.type ?? EpisodeCollectionStatus.None,
+        updated_at: status?.updated_at?.[status.type] ?? 0,
+      };
+    },
+  },
+
   Subject: {
     tags(parent: types.Subject, { limit }): types.SubjectTag[] {
       if (limit && limit > 0) {
@@ -81,7 +96,7 @@ export const resolvers = {
       return parent.tags;
     },
 
-    async episodes(parent: { id: number }, { limit, offset, type }): Promise<types.Episode[]> {
+    async episodes(parent, { limit, offset, type }) {
       if (!parent.id) {
         return [];
       }
@@ -125,6 +140,7 @@ export const resolvers = {
           disc: e.disc,
           duration: e.duration,
           sort: e.sort,
+          episodeStatus: parent.episodeStatus,
         };
       });
     },

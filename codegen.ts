@@ -13,7 +13,10 @@ const config: CodegenConfig = {
     'lib/graphql/__generated__/resolvers.ts': {
       plugins: ['typescript', 'typescript-resolvers'],
       config: {
-        // defaultMapper: 'DeepPartial<{T}>',
+        mappers: {
+          Subject: '@app/lib/graphql/resolvers/subject.ts#SubjectParent',
+          Episode: '@app/lib/graphql/resolvers/subject.ts#EpisodeParent',
+        },
       },
     },
     // "./graphql.schema.json": {

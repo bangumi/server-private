@@ -1,6 +1,7 @@
 import type { GraphQLResolveInfo } from 'graphql';
 
 import type { Context } from '@app/lib/graphql/context.ts';
+import type { EpisodeParent, SubjectParent } from '@app/lib/graphql/resolvers/subject.ts';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
@@ -83,6 +84,16 @@ export type Episode = {
   name_cn: Scalars['String']['output'];
   sort: Scalars['Float']['output'];
   type: Scalars['Int']['output'];
+  /** 当前用户的章节收藏，未登录或缺少 read:collection 权限时为 null */
+  viewer_collection?: Maybe<EpisodeCollection>;
+};
+
+export type EpisodeCollection = {
+  __typename?: 'EpisodeCollection';
+  /** 0 未收藏，1 想看，2 看过，3 抛弃 */
+  type: Scalars['Int']['output'];
+  /** 当前状态的 Unix 时间戳（秒），未记录时为 0 */
+  updated_at: Scalars['Int']['output'];
 };
 
 export type Images = {
@@ -461,7 +472,8 @@ export type ResolversTypes = {
   Character: ResolverTypeWrapper<Character>;
   CharacterRelatedPerson: ResolverTypeWrapper<CharacterRelatedPerson>;
   CharacterRelatedSubject: ResolverTypeWrapper<CharacterRelatedSubject>;
-  Episode: ResolverTypeWrapper<Episode>;
+  Episode: ResolverTypeWrapper<EpisodeParent>;
+  EpisodeCollection: ResolverTypeWrapper<EpisodeCollection>;
   Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   Images: ResolverTypeWrapper<Images>;
   Infobox: ResolverTypeWrapper<Infobox>;
@@ -475,7 +487,7 @@ export type ResolversTypes = {
   SlimPerson: ResolverTypeWrapper<SlimPerson>;
   SlimSubject: ResolverTypeWrapper<SlimSubject>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
-  Subject: ResolverTypeWrapper<Subject>;
+  Subject: ResolverTypeWrapper<SubjectParent>;
   SubjectAirtime: ResolverTypeWrapper<SubjectAirtime>;
   SubjectCollection: ResolverTypeWrapper<SubjectCollection>;
   SubjectImages: ResolverTypeWrapper<SubjectImages>;
@@ -496,7 +508,8 @@ export type ResolversParentTypes = {
   Character: Character;
   CharacterRelatedPerson: CharacterRelatedPerson;
   CharacterRelatedSubject: CharacterRelatedSubject;
-  Episode: Episode;
+  Episode: EpisodeParent;
+  EpisodeCollection: EpisodeCollection;
   Float: Scalars['Float']['output'];
   Images: Images;
   Infobox: Infobox;
@@ -510,7 +523,7 @@ export type ResolversParentTypes = {
   SlimPerson: SlimPerson;
   SlimSubject: SlimSubject;
   String: Scalars['String']['output'];
-  Subject: Subject;
+  Subject: SubjectParent;
   SubjectAirtime: SubjectAirtime;
   SubjectCollection: SubjectCollection;
   SubjectImages: SubjectImages;
@@ -602,6 +615,17 @@ export type EpisodeResolvers<
   name_cn?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   sort?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   type?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  viewer_collection?: Resolver<Maybe<ResolversTypes['EpisodeCollection']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type EpisodeCollectionResolvers<
+  ContextType = Context,
+  ParentType extends ResolversParentTypes['EpisodeCollection'] =
+    ResolversParentTypes['EpisodeCollection'],
+> = {
+  type?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  updated_at?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -969,6 +993,7 @@ export type Resolvers<ContextType = Context> = {
   CharacterRelatedPerson?: CharacterRelatedPersonResolvers<ContextType>;
   CharacterRelatedSubject?: CharacterRelatedSubjectResolvers<ContextType>;
   Episode?: EpisodeResolvers<ContextType>;
+  EpisodeCollection?: EpisodeCollectionResolvers<ContextType>;
   Images?: ImagesResolvers<ContextType>;
   Infobox?: InfoboxResolvers<ContextType>;
   InfoboxValue?: InfoboxValueResolvers<ContextType>;
