@@ -101,7 +101,7 @@ export const resolvers = {
       }
 
       const conditions = [op.eq(ormSchema.chiiEpisodes.subjectID, parent.id)];
-      if (type) {
+      if (type != null) {
         conditions.push(op.eq(ormSchema.chiiEpisodes.type, type));
       }
       const episodes = await db
