@@ -68,6 +68,15 @@ type Episode {
     name_cn: String!
     sort: Float!
     type: Int!
+    """当前用户的章节收藏，未登录或缺少 read:collection 权限时为 null"""
+    viewer_collection: EpisodeCollection
+}
+
+type EpisodeCollection {
+    """0 未收藏，1 想看，2 看过，3 抛弃"""
+    type: Int!
+    """当前状态的 Unix 时间戳（秒），未记录时为 0"""
+    updated_at: Int!
 }
 
 type Images {

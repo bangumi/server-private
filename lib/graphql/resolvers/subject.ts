@@ -1,9 +1,12 @@
 import type { Wiki } from '@bgm38/wiki';
 import { parse as parseWiki, WikiSyntaxError } from '@bgm38/wiki';
+import * as lo from 'lodash-es';
 
 import { db, op, type orm, schema } from '@app/drizzle';
 import type * as types from '@app/lib/graphql/__generated__/resolvers.ts';
 import { subjectCover } from '@app/lib/images';
+import { hasScope } from '@app/lib/scope.ts';
+import { getEpStatus } from '@app/lib/subject/ep.ts';
 import * as convert from '@app/lib/types/convert.ts';
 import { findSubjectPlatform } from '@app/vendor';
 
@@ -106,13 +109,20 @@ export function convertTopic(topic: orm.ISubjectTopic, user: orm.IUser) {
   };
 }
 
+interface WithEpisodeStatus {
+  episodeStatus: () => ReturnType<typeof getEpStatus> | null;
+}
+
+export type SubjectParent = types.Subject & WithEpisodeStatus;
+export type EpisodeParent = types.Episode & WithEpisodeStatus;
+
 export const subjectResolver: types.QueryResolvers['subject'] = async (
   _parent,
   { id },
-  { auth: { allowNsfw } },
-): Promise<types.Subject | null> => {
+  { auth },
+) => {
   const conditions = [op.eq(schema.chiiSubjects.id, id)];
-  if (!allowNsfw) {
+  if (!auth.allowNsfw) {
     conditions.push(op.eq(schema.chiiSubjects.nsfw, false));
   }
   const [data] = await db
@@ -124,5 +134,10 @@ export const subjectResolver: types.QueryResolvers['subject'] = async (
     return null;
   }
 
-  return convertSubject(data.chii_subjects, data.chii_subject_fields);
+  return {
+    ...convertSubject(data.chii_subjects, data.chii_subject_fields),
+    episodeStatus: lo.once(() =>
+      auth.login && hasScope(auth.scope, 'read:collection') ? getEpStatus(auth.userID, id) : null,
+    ),
+  };
 };
