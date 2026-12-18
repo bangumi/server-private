@@ -141,6 +141,53 @@ describe('subject', () => {
     expect(res.data.subject.episodes).toHaveLength(3);
   });
 
+  test('should count episodes and apply negative offsets within the selected type', async () => {
+    await expect(
+      testClient.query(gql`
+        query {
+          subject(id: 253) {
+            total_episodes
+            normal: total_episodes(type: 0)
+            previews: total_episodes(type: 4)
+            last: episodes(type: 0, offset: -1) {
+              sort
+            }
+            openings: episodes(type: 2) {
+              ep
+            }
+          }
+        }
+      `),
+    ).resolves.toEqual({
+      data: {
+        subject: {
+          total_episodes: 31,
+          normal: 26,
+          previews: 0,
+          last: [{ sort: 26 }],
+          openings: [{ ep: 0 }],
+        },
+      },
+    });
+  });
+
+  test('should calculate ep relative to the first normal episode across pages', async () => {
+    await expect(
+      testClient.query(gql`
+        query {
+          subject(id: 214114) {
+            episodes(offset: 1) {
+              sort
+              ep
+            }
+          }
+        }
+      `),
+    ).resolves.toEqual({
+      data: { subject: { episodes: [{ sort: 16, ep: 13 }] } },
+    });
+  });
+
   test('should subject tags', async () => {
     const res = await testClient.query(gql`
       query {

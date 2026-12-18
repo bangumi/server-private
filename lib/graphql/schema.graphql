@@ -62,6 +62,8 @@ type Episode {
     description: String!
     disc: Int!
     duration: String!
+    """条目内从 1 开始的正篇集数，非正篇为 0"""
+    ep: Float!
     id: Int!
     last_post: Int!
     name: String!
@@ -183,6 +185,8 @@ type Subject {
     summary: String!
     tags(limit: Int = 0): [SubjectTag!]!
     topics(limit: Int! = 10, offset: Int! = 0): [SubjectTopic!]
+    """实际收录的章节总数，可按章节类型筛选"""
+    total_episodes(type: Int): Int!
     type: Int!
     volumes: Int!
 }
