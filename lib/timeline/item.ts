@@ -2,6 +2,7 @@ import * as lo from 'lodash-es';
 
 import { db, op, type orm, schema } from '@app/drizzle';
 import type { IAuth } from '@app/lib/auth/index.ts';
+import { cacheSetMany } from '@app/lib/cache.ts';
 import { LikeType, Reaction } from '@app/lib/like.ts';
 import redis from '@app/lib/redis.ts';
 import * as fetcher from '@app/lib/types/fetcher.ts';
@@ -363,8 +364,8 @@ export async function fetchTimelineByIDs(
       .select()
       .from(schema.chiiTimeline)
       .where(op.inArray(schema.chiiTimeline.id, missing));
+    await cacheSetMany(data, getItemCacheKey, 604800);
     for (const d of data) {
-      await redis.setex(getItemCacheKey(d.id), 604800, JSON.stringify(d));
       const item = await toTimeline(auth, d);
       result[d.id] = item;
     }
