@@ -1,4 +1,4 @@
-import { db, op, schema, type Txn } from '@app/drizzle';
+import { op, schema, type Txn } from '@app/drizzle';
 import type { EpTextRev, RevHistory } from '@app/lib/rev/type.ts';
 import { RevType } from '@app/lib/rev/type.ts';
 import { deserializeRevText, serializeRevText } from '@app/lib/rev/utils.ts';
@@ -17,7 +17,7 @@ export async function pushRev(
     comment: string;
   },
 ) {
-  const revs = await db
+  const revs = await t
     .select()
     .from(schema.chiiRevHistory)
     .where(
@@ -28,7 +28,8 @@ export async function pushRev(
         ),
         op.eq(schema.chiiRevHistory.revType, RevType.episodeEdit),
       ),
-    );
+    )
+    .orderBy(op.asc(schema.chiiRevHistory.revId));
   const revMap = new Map<number, (typeof revs)[number]>(revs.map((r) => [r.revMid, r]));
 
   for (const { episodeID, rev } of revisions) {

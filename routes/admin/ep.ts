@@ -3,7 +3,7 @@ import t from 'typebox';
 
 import { db, op, schema } from '@app/drizzle';
 import type { EpTextRev } from '@app/lib/rev/type.ts';
-import { EpisodeEditTypes } from '@app/lib/rev/type.ts';
+import { RevType } from '@app/lib/rev/type.ts';
 import { parseRevTexts } from '@app/lib/rev/utils.ts';
 import * as fetcher from '@app/lib/types/fetcher.ts';
 import { ghostUser } from '@app/lib/user/utils';
@@ -38,7 +38,7 @@ export async function setup(app: App) {
         .where(
           op.and(
             op.eq(schema.chiiRevHistory.revMid, episodeID),
-            op.inArray(schema.chiiRevHistory.revType, EpisodeEditTypes),
+            op.eq(schema.chiiRevHistory.revType, RevType.episodeEdit),
           ),
         );
 
@@ -90,7 +90,7 @@ export async function setup(app: App) {
       const revText = await parseRevTexts<EpTextRev>(revTexts);
       const revData = Object.fromEntries(revText.map((x) => [x.id, x.data]));
 
-      const uids = o.map((x) => x.revCreator);
+      const uids = lo.uniq([...o, ...batchRevs].map((x) => x.revCreator));
       const users = await fetcher.fetchSlimUsersByIDs(uids);
 
       const histories = [];

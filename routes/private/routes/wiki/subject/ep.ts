@@ -220,6 +220,10 @@ export async function setup(app: App) {
         await rateLimit(LimitAction.Wiki, auth.userID);
       }
       await db.transaction(async (t) => {
+        await t
+          .update(schema.chiiEpisodes)
+          .set({ ...updates, updatedAt: now })
+          .where(op.eq(schema.chiiEpisodes.id, episodeID));
         await pushRev(t, {
           revisions: [
             {
@@ -241,13 +245,6 @@ export async function setup(app: App) {
           comment: commitMessage,
         });
       });
-
-      if (Object.keys(updates).length > 0) {
-        await db
-          .update(schema.chiiEpisodes)
-          .set(updates)
-          .where(op.eq(schema.chiiEpisodes.id, episodeID));
-      }
 
       return {};
     },
