@@ -5,6 +5,7 @@ import { db, op, schema } from '@app/drizzle';
 import { Tag } from '@app/lib/openapi/index.ts';
 import { RevType } from '@app/lib/rev/type.ts';
 import * as res from '@app/lib/types/res.ts';
+import { intval } from '@app/lib/utils/index.ts';
 import type { App } from '@app/routes/type.ts';
 
 import * as character from './character/index.ts';
@@ -165,18 +166,40 @@ export async function setupRecentChangeList(app: App) {
     async ({ query: { since = 0 } }): Promise<Static<typeof RecentItem>> => {
       since = Math.max(Date.now() / 1000 - 3600 * 24 * 2, since);
 
-      const episodes = await db
+      const episodeEdits = await db
         .select({
-          revSid: schema.chiiEpRevisions.revSid,
+          revMid: schema.chiiRevHistory.revMid,
+          createdAt: schema.chiiRevHistory.createdAt,
+        })
+        .from(schema.chiiRevHistory)
+        .where(
+          op.and(
+            op.gte(schema.chiiRevHistory.createdAt, since),
+            op.eq(schema.chiiRevHistory.revType, RevType.episodeEdit),
+          ),
+        )
+        .orderBy(op.desc(schema.chiiRevHistory.createdAt));
+
+      const episodeBatchEdits = await db
+        .select({
+          revEids: schema.chiiEpRevisions.revEids,
           revDateline: schema.chiiEpRevisions.revDateline,
         })
         .from(schema.chiiEpRevisions)
         .where(op.gte(schema.chiiEpRevisions.revDateline, since))
         .orderBy(op.desc(schema.chiiEpRevisions.revDateline));
 
-      return episodes.map((o) => {
-        return { id: o.revSid, createdAt: o.revDateline };
+      const items: Static<typeof RecentItem> = episodeEdits.map((o) => {
+        return { id: o.revMid, createdAt: o.createdAt };
       });
+
+      for (const o of episodeBatchEdits) {
+        for (const eid of o.revEids.split(',')) {
+          items.push({ id: intval(eid), createdAt: o.revDateline });
+        }
+      }
+
+      return items.toSorted((a, b) => b.createdAt - a.createdAt);
     },
   );
 }
