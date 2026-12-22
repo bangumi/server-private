@@ -25,7 +25,7 @@ pull_request_rules:
       - not:
           and:
             - 'head*=renovate/lockfile-maintenance-*'
-            - 'created-at>24h ago'
+            - 'created-at<24h ago'
       - check-success=lint
       - check-success=test
       - check-success=build
