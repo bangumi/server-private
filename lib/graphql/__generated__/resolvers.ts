@@ -1,6 +1,7 @@
 import type { GraphQLResolveInfo } from 'graphql';
 
 import type { Context } from '@app/lib/graphql/context.ts';
+import type { EpisodeParent, SubjectParent } from '@app/lib/graphql/resolvers/subject.ts';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
@@ -77,6 +78,8 @@ export type Episode = {
   description: Scalars['String']['output'];
   disc: Scalars['Int']['output'];
   duration: Scalars['String']['output'];
+  /** 条目内从 1 开始的正篇集数，非正篇为 0 */
+  ep: Scalars['Float']['output'];
   id: Scalars['Int']['output'];
   last_post: Scalars['Int']['output'];
   name: Scalars['String']['output'];
@@ -248,6 +251,8 @@ export type Subject = {
   summary: Scalars['String']['output'];
   tags: Array<SubjectTag>;
   topics?: Maybe<Array<SubjectTopic>>;
+  /** 实际收录的章节总数，可按章节类型筛选 */
+  total_episodes: Scalars['Int']['output'];
   type: Scalars['Int']['output'];
   volumes: Scalars['Int']['output'];
 };
@@ -282,6 +287,10 @@ export type SubjectTagsArgs = {
 export type SubjectTopicsArgs = {
   limit?: Scalars['Int']['input'];
   offset?: Scalars['Int']['input'];
+};
+
+export type SubjectTotal_EpisodesArgs = {
+  type?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type SubjectAirtime = {
@@ -461,7 +470,7 @@ export type ResolversTypes = {
   Character: ResolverTypeWrapper<Character>;
   CharacterRelatedPerson: ResolverTypeWrapper<CharacterRelatedPerson>;
   CharacterRelatedSubject: ResolverTypeWrapper<CharacterRelatedSubject>;
-  Episode: ResolverTypeWrapper<Episode>;
+  Episode: ResolverTypeWrapper<EpisodeParent>;
   Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   Images: ResolverTypeWrapper<Images>;
   Infobox: ResolverTypeWrapper<Infobox>;
@@ -475,7 +484,7 @@ export type ResolversTypes = {
   SlimPerson: ResolverTypeWrapper<SlimPerson>;
   SlimSubject: ResolverTypeWrapper<SlimSubject>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
-  Subject: ResolverTypeWrapper<Subject>;
+  Subject: ResolverTypeWrapper<SubjectParent>;
   SubjectAirtime: ResolverTypeWrapper<SubjectAirtime>;
   SubjectCollection: ResolverTypeWrapper<SubjectCollection>;
   SubjectImages: ResolverTypeWrapper<SubjectImages>;
@@ -496,7 +505,7 @@ export type ResolversParentTypes = {
   Character: Character;
   CharacterRelatedPerson: CharacterRelatedPerson;
   CharacterRelatedSubject: CharacterRelatedSubject;
-  Episode: Episode;
+  Episode: EpisodeParent;
   Float: Scalars['Float']['output'];
   Images: Images;
   Infobox: Infobox;
@@ -510,7 +519,7 @@ export type ResolversParentTypes = {
   SlimPerson: SlimPerson;
   SlimSubject: SlimSubject;
   String: Scalars['String']['output'];
-  Subject: Subject;
+  Subject: SubjectParent;
   SubjectAirtime: SubjectAirtime;
   SubjectCollection: SubjectCollection;
   SubjectImages: SubjectImages;
@@ -596,6 +605,7 @@ export type EpisodeResolvers<
   description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   disc?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   duration?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  ep?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   last_post?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -830,6 +840,12 @@ export type SubjectResolvers<
     ParentType,
     ContextType,
     RequireFields<SubjectTopicsArgs, 'limit' | 'offset'>
+  >;
+  total_episodes?: Resolver<
+    ResolversTypes['Int'],
+    ParentType,
+    ContextType,
+    Partial<SubjectTotal_EpisodesArgs>
   >;
   type?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   volumes?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;

@@ -11,6 +11,7 @@ import {
   convertTopic,
   subjectResolver,
 } from '@app/lib/graphql/resolvers/subject.ts';
+import { EpisodeType } from '@app/lib/subject/type.ts';
 import { ListTopicDisplays } from '@app/lib/topic/display.ts';
 import * as fetcher from '@app/lib/types/fetcher.ts';
 
@@ -72,8 +73,18 @@ export const resolvers = {
     },
   },
 
+  Episode: {
+    async ep(parent) {
+      if (parent.type !== EpisodeType.Normal) {
+        return 0;
+      }
+      const { firstSort } = await parent.episodeStats();
+      return parent.sort - firstSort + 1;
+    },
+  },
+
   Subject: {
-    tags(parent: types.Subject, { limit }): types.SubjectTag[] {
+    tags(parent, { limit }): types.SubjectTag[] {
       if (limit && limit > 0) {
         return parent.tags.slice(0, limit);
       }
@@ -81,23 +92,25 @@ export const resolvers = {
       return parent.tags;
     },
 
-    async episodes(parent: { id: number }, { limit, offset, type }): Promise<types.Episode[]> {
+    async total_episodes(parent, { type }) {
+      const stats = await parent.episodeStats();
+      return stats.count(type);
+    },
+
+    async episodes(parent, { limit, offset, type }) {
       if (!parent.id) {
         return [];
       }
 
       if (offset < 0) {
-        const [result] = await db
-          .select({ count: op.count() })
-          .from(ormSchema.chiiEpisodes)
-          .where(op.eq(ormSchema.chiiEpisodes.subjectID, parent.id));
-
-        if (!result || result.count === 0) {
+        const stats = await parent.episodeStats();
+        const count = stats.count(type);
+        if (count === 0) {
           return [];
         }
 
         // if count == 1, offset == -2, offset should be 0
-        offset = Math.max(result.count + offset, 0);
+        offset = Math.max(count + offset, 0);
       }
 
       const conditions = [op.eq(ormSchema.chiiEpisodes.subjectID, parent.id)];
@@ -125,6 +138,7 @@ export const resolvers = {
           disc: e.disc,
           duration: e.duration,
           sort: e.sort,
+          episodeStats: parent.episodeStats,
         };
       });
     },

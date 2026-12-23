@@ -1,9 +1,11 @@
 import type { Wiki } from '@bgm38/wiki';
 import { parse as parseWiki, WikiSyntaxError } from '@bgm38/wiki';
+import * as lo from 'lodash-es';
 
 import { db, op, type orm, schema } from '@app/drizzle';
 import type * as types from '@app/lib/graphql/__generated__/resolvers.ts';
 import { subjectCover } from '@app/lib/images';
+import { EpisodeType } from '@app/lib/subject/type.ts';
 import * as convert from '@app/lib/types/convert.ts';
 import { findSubjectPlatform } from '@app/vendor';
 
@@ -106,11 +108,34 @@ export function convertTopic(topic: orm.ISubjectTopic, user: orm.IUser) {
   };
 }
 
+async function getEpisodeStats(subjectID: number) {
+  const ep = schema.chiiEpisodes;
+  const rows = await db
+    .select({ type: ep.type, count: op.count(), firstSort: op.min(ep.sort) })
+    .from(ep)
+    .where(op.eq(ep.subjectID, subjectID))
+    .groupBy(ep.disc, ep.type)
+    .orderBy(ep.disc);
+
+  return {
+    count: (type?: number | null) =>
+      lo.sumBy(rows, (row) => (type == null || row.type === type ? row.count : 0)),
+    firstSort: rows.find((row) => row.type === EpisodeType.Normal)?.firstSort ?? 0,
+  };
+}
+
+interface WithEpisodeStats {
+  episodeStats: () => ReturnType<typeof getEpisodeStats>;
+}
+
+export type SubjectParent = Omit<types.Subject, 'total_episodes'> & WithEpisodeStats;
+export type EpisodeParent = Omit<types.Episode, 'ep'> & WithEpisodeStats;
+
 export const subjectResolver: types.QueryResolvers['subject'] = async (
   _parent,
   { id },
   { auth: { allowNsfw } },
-): Promise<types.Subject | null> => {
+) => {
   const conditions = [op.eq(schema.chiiSubjects.id, id)];
   if (!allowNsfw) {
     conditions.push(op.eq(schema.chiiSubjects.nsfw, false));
@@ -124,5 +149,8 @@ export const subjectResolver: types.QueryResolvers['subject'] = async (
     return null;
   }
 
-  return convertSubject(data.chii_subjects, data.chii_subject_fields);
+  return {
+    ...convertSubject(data.chii_subjects, data.chii_subject_fields),
+    episodeStats: lo.once(() => getEpisodeStats(id)),
+  };
 };
