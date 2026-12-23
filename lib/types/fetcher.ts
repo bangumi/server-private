@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 
 import { db, op, schema } from '@app/drizzle';
 import { getSlimCacheKey as getBlogSlimCacheKey } from '@app/lib/blog/cache.ts';
+import { cacheSetMany } from '@app/lib/cache.ts';
 import { getSlimCacheKey as getCharacterSlimCacheKey } from '@app/lib/character/cache.ts';
 import {
   getSlimCacheKey as getGroupSlimCacheKey,
@@ -96,9 +97,9 @@ export async function fetchSlimUsersByIDs(
     .select()
     .from(schema.chiiUsers)
     .where(op.inArray(schema.chiiUsers.id, missing));
-  for (const d of data) {
-    const slim = convert.toSlimUser(d);
-    await redis.setex(getUserSlimCacheKey(slim.id), ONE_MONTH, JSON.stringify(slim));
+  const items = data.map((d) => convert.toSlimUser(d));
+  await cacheSetMany(items, getUserSlimCacheKey, ONE_MONTH);
+  for (const slim of items) {
     result[slim.id] = slim;
   }
   const users = Object.values(result);
@@ -191,17 +192,13 @@ export async function fetchSlimSubjectsByIDs(
       .where(
         op.and(op.inArray(schema.chiiSubjects.id, missing), op.ne(schema.chiiSubjects.ban, 1)),
       );
-    for (const d of data) {
-      const slim = convert.toSlimSubject(d.chii_subjects, d.chii_subject_fields);
-      await redis.setex(
-        getSubjectSlimCacheKey(d.chii_subjects.id),
-        ONE_MONTH,
-        JSON.stringify(slim),
-      );
+    const items = data.map((d) => convert.toSlimSubject(d.chii_subjects, d.chii_subject_fields));
+    await cacheSetMany(items, getSubjectSlimCacheKey, ONE_MONTH);
+    for (const slim of items) {
       if (!allowNsfw && slim.nsfw) {
         continue;
       }
-      result[d.chii_subjects.id] = slim;
+      result[slim.id] = slim;
     }
   }
   return result;
@@ -273,9 +270,9 @@ export async function fetchSubjectsByIDs(
         op.and(op.inArray(schema.chiiSubjects.id, missing), op.ne(schema.chiiSubjects.ban, 1)),
       );
 
-    for (const d of data) {
-      const item = convert.toSubject(d.chii_subjects, d.chii_subject_fields);
-      await redis.setex(getSubjectItemCacheKey(item.id), ONE_MONTH, JSON.stringify(item));
+    const items = data.map((d) => convert.toSubject(d.chii_subjects, d.chii_subject_fields));
+    await cacheSetMany(items, getSubjectItemCacheKey, ONE_MONTH);
+    for (const item of items) {
       if (!allowNsfw && item.nsfw) {
         continue;
       }
@@ -645,10 +642,10 @@ export async function fetchSubjectTopicsByIDs(ids: number[]): Promise<Record<num
       .select()
       .from(schema.chiiSubjectTopics)
       .where(op.inArray(schema.chiiSubjectTopics.id, missing));
-    for (const d of data) {
-      const topic = convert.toSubjectTopic(d);
-      result[d.id] = topic;
-      await redis.setex(getSubjectTopicCacheKey(d.id), 86400, JSON.stringify(topic));
+    const topics = data.map((d) => convert.toSubjectTopic(d));
+    await cacheSetMany(topics, getSubjectTopicCacheKey, 86400);
+    for (const topic of topics) {
+      result[topic.id] = topic;
     }
   }
   return result;
@@ -696,10 +693,10 @@ export async function fetchEpisodesByIDs(
       .select()
       .from(schema.chiiEpisodes)
       .where(op.inArray(schema.chiiEpisodes.id, missing));
-    for (const d of data) {
-      const item = convert.toEpisode(d);
-      await redis.setex(getSubjectEpCacheKey(d.id), ONE_MONTH, JSON.stringify(item));
-      result[d.id] = item;
+    const items = data.map((d) => convert.toEpisode(d));
+    await cacheSetMany(items, getSubjectEpCacheKey, ONE_MONTH);
+    for (const item of items) {
+      result[item.id] = item;
     }
   }
   return result;
@@ -761,13 +758,13 @@ export async function fetchSlimCharactersByIDs(
       .select()
       .from(schema.chiiCharacters)
       .where(op.inArray(schema.chiiCharacters.id, missing));
-    for (const d of data) {
-      const slim = convert.toSlimCharacter(d);
-      await redis.setex(getCharacterSlimCacheKey(d.id), ONE_MONTH, JSON.stringify(slim));
+    const items = data.map((d) => convert.toSlimCharacter(d));
+    await cacheSetMany(items, getCharacterSlimCacheKey, ONE_MONTH);
+    for (const slim of items) {
       if (!allowNsfw && slim.nsfw) {
         continue;
       }
-      result[d.id] = slim;
+      result[slim.id] = slim;
     }
   }
   return result;
@@ -829,13 +826,13 @@ export async function fetchSlimPersonsByIDs(
       .select()
       .from(schema.chiiPersons)
       .where(op.and(op.inArray(schema.chiiPersons.id, missing), op.ne(schema.chiiPersons.ban, 1)));
-    for (const d of data) {
-      const slim = convert.toSlimPerson(d);
-      await redis.setex(getPersonSlimCacheKey(d.id), ONE_MONTH, JSON.stringify(slim));
+    const items = data.map((d) => convert.toSlimPerson(d));
+    await cacheSetMany(items, getPersonSlimCacheKey, ONE_MONTH);
+    for (const slim of items) {
       if (!allowNsfw && slim.nsfw) {
         continue;
       }
-      result[d.id] = slim;
+      result[slim.id] = slim;
     }
   }
   return result;
@@ -1009,10 +1006,10 @@ export async function fetchSlimIndexesByIDs(
           op.ne(schema.chiiIndexes.ban, IndexPrivacy.Ban),
         ),
       );
-    for (const d of data) {
-      const slim = convert.toSlimIndex(d);
-      await redis.setex(getIndexSlimCacheKey(d.id), ONE_MONTH, JSON.stringify(slim));
-      result[d.id] = slim;
+    const items = data.map((d) => convert.toSlimIndex(d));
+    await cacheSetMany(items, getIndexSlimCacheKey, ONE_MONTH);
+    for (const slim of items) {
+      result[slim.id] = slim;
     }
   }
   return result;
@@ -1094,13 +1091,13 @@ export async function fetchSlimGroupsByIDs(
       .select()
       .from(schema.chiiGroups)
       .where(op.inArray(schema.chiiGroups.id, missing));
-    for (const d of data) {
-      const slim = convert.toSlimGroup(d);
-      await redis.setex(getGroupSlimCacheKey(d.id), ONE_MONTH, JSON.stringify(slim));
+    const items = data.map((d) => convert.toSlimGroup(d));
+    await cacheSetMany(items, getGroupSlimCacheKey, ONE_MONTH);
+    for (const slim of items) {
       if (!allowNsfw && slim.nsfw) {
         continue;
       }
-      result[d.id] = slim;
+      result[slim.id] = slim;
     }
   }
   return result;
@@ -1127,10 +1124,10 @@ export async function fetchGroupTopicsByIDs(ids: number[]): Promise<Record<numbe
       .select()
       .from(schema.chiiGroupTopics)
       .where(op.inArray(schema.chiiGroupTopics.id, missing));
-    for (const d of data) {
-      const topic = convert.toGroupTopic(d);
-      result[d.id] = topic;
-      await redis.setex(getGroupTopicCacheKey(d.id), 86400, JSON.stringify(topic));
+    const topics = data.map((d) => convert.toGroupTopic(d));
+    await cacheSetMany(topics, getGroupTopicCacheKey, 86400);
+    for (const topic of topics) {
+      result[topic.id] = topic;
     }
   }
   return result;
@@ -1198,12 +1195,12 @@ export async function fetchSlimBlogEntriesByIDs(
       .from(schema.chiiBlogEntries)
       .where(op.inArray(schema.chiiBlogEntries.id, missing));
 
-    for (const d of data) {
-      const slim = convert.toSlimBlogEntry(d);
-      await redis.setex(getBlogSlimCacheKey(d.id), ONE_MONTH, JSON.stringify(slim));
+    const items = data.map((d) => convert.toSlimBlogEntry(d));
+    await cacheSetMany(items, getBlogSlimCacheKey, ONE_MONTH);
+    for (const slim of items) {
       const isFriend = friends.includes(slim.uid);
       if (isFriend || slim.public || slim.uid === uid) {
-        result[d.id] = slim;
+        result[slim.id] = slim;
       }
     }
   }

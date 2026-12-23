@@ -1,5 +1,29 @@
+import * as lo from 'lodash-es';
+
 import { redisPrefix } from '@app/lib/config.ts';
 import redis from '@app/lib/redis.ts';
+
+export async function cacheSetMany<T extends { id: number }>(
+  items: readonly T[],
+  getKey: (id: number) => string,
+  ttl: number,
+): Promise<void> {
+  for (const batch of lo.chunk(items, 100)) {
+    const pipeline = redis.pipeline();
+    for (const item of batch) {
+      pipeline.setex(getKey(item.id), ttl, JSON.stringify(item));
+    }
+    const results = await pipeline.exec();
+    if (!results) {
+      throw new Error('Redis pipeline returned no results');
+    }
+    for (const [error] of results) {
+      if (error) {
+        throw error;
+      }
+    }
+  }
+}
 
 interface TypeSafeCacheUtil<Key, Value> {
   set(key: Key, value: Value, ttl?: number): Promise<void>;
