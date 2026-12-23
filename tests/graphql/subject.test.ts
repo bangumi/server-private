@@ -1,8 +1,9 @@
 import { gql } from 'graphql-tag';
 import { createMercuriusTestClient } from 'mercurius-integration-testing';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 
 import { db, op, schema } from '@app/drizzle';
+import * as auth from '@app/lib/auth/index.ts';
 import redis from '@app/lib/redis.ts';
 import { createServer } from '@app/lib/server.ts';
 import { getPrivacyCacheKey } from '@app/lib/user/cache.ts';
@@ -107,6 +108,75 @@ describe('subject', () => {
         subject: null,
       },
     });
+  });
+
+  const episodeCollections = gql`
+    query {
+      subject(id: 8) {
+        episodes(limit: 3) {
+          id
+          viewer_collection {
+            type
+            updated_at
+          }
+        }
+      }
+    }
+  `;
+
+  test('should return the current episode status and its timestamp', async ({ onTestFinished }) => {
+    const [row] = await db.insert(schema.chiiEpStatus).values({
+      uid: authUserID,
+      sid: 8,
+      status: JSON.stringify({
+        522: { eid: '522', type: 2, updated_at: { 1: 100, 2: 200, 3: 250 } },
+        523: { eid: '523', type: 1 },
+      }),
+      updatedAt: 300,
+    });
+    onTestFinished(async () => {
+      await db.delete(schema.chiiEpStatus).where(op.eq(schema.chiiEpStatus.id, row.insertId));
+    });
+
+    await expect(
+      testClient.query(episodeCollections, {
+        headers: { authorization: 'Bearer a_development_access_token' },
+      }),
+    ).resolves.toEqual({
+      data: {
+        subject: {
+          episodes: [
+            { id: 522, viewer_collection: { type: 2, updated_at: 200 } },
+            { id: 523, viewer_collection: { type: 1, updated_at: 0 } },
+            { id: 524, viewer_collection: { type: 0, updated_at: 0 } },
+          ],
+        },
+      },
+    });
+  });
+
+  test('should keep episodes visible without collection access', async ({ onTestFinished }) => {
+    const expected = {
+      data: {
+        subject: {
+          episodes: [
+            { id: 522, viewer_collection: null },
+            { id: 523, viewer_collection: null },
+            { id: 524, viewer_collection: null },
+          ],
+        },
+      },
+    };
+    await expect(testClient.query(episodeCollections)).resolves.toEqual(expected);
+
+    const byHeader = vi.spyOn(auth, 'byHeader').mockResolvedValueOnce({
+      ...auth.emptyAuth(),
+      login: true,
+      userID: authUserID,
+      scope: ['write:collection'],
+    });
+    onTestFinished(() => byHeader.mockRestore());
+    await expect(testClient.query(episodeCollections)).resolves.toEqual(expected);
   });
 
   test('should get episodes, limit', async () => {
