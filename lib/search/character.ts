@@ -25,6 +25,7 @@ export async function search(request: SearchRequest): Promise<SearchResult> {
   const filter = convertFilter(request.filter);
   const results = await index.search(request.keyword, {
     filter,
+    attributesToRetrieve: ['id'],
     limit: request.limit,
     offset: request.offset,
   });

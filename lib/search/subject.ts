@@ -110,6 +110,7 @@ export async function search(request: SearchRequest): Promise<SearchResult> {
   const results = await index.search(request.keyword, {
     sort,
     filter,
+    attributesToRetrieve: ['id'],
     limit: request.limit,
     offset: request.offset,
   });
