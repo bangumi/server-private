@@ -14124,6 +14124,7 @@
       "post": {
         "operationId": "searchSubjects",
         "summary": "搜索条目",
+        "description": "根据 `keyword` 进行搜索；当存在与 `keyword` 完全匹配的ID时，将该记录置于普通搜索结果之前；结果不进行去重。",
         "tags": ["search"],
         "requestBody": {
           "required": true,
@@ -14209,6 +14210,7 @@
       "post": {
         "operationId": "searchCharacters",
         "summary": "搜索角色",
+        "description": "根据 `keyword` 进行搜索；当存在与 `keyword` 完全匹配的ID时，将该记录置于普通搜索结果之前；结果不进行去重。",
         "tags": ["search"],
         "requestBody": {
           "required": true,
@@ -14294,6 +14296,7 @@
       "post": {
         "operationId": "searchPersons",
         "summary": "搜索人物",
+        "description": "根据 `keyword` 进行搜索；当存在与 `keyword` 完全匹配的ID时，将该记录置于普通搜索结果之前；结果不进行去重。",
         "tags": ["search"],
         "requestBody": {
           "required": true,
