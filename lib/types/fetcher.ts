@@ -760,7 +760,9 @@ export async function fetchSlimCharactersByIDs(
     const data = await db
       .select()
       .from(schema.chiiCharacters)
-      .where(op.inArray(schema.chiiCharacters.id, missing));
+      .where(
+        op.and(op.inArray(schema.chiiCharacters.id, missing), op.ne(schema.chiiCharacters.ban, 1)),
+      );
     for (const d of data) {
       const slim = convert.toSlimCharacter(d);
       await redis.setex(getCharacterSlimCacheKey(d.id), ONE_MONTH, JSON.stringify(slim));
